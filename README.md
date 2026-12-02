@@ -24,11 +24,16 @@ npm run preview
 
 ## Deploy (Cloudflare Pages)
 
-SPA routing uses `dist/404.html` (copy of `index.html`) plus `wrangler.toml`
-`assets.not_found_handling = "single-page-application"`.  
-Do **not** use `/* /index.html 200` in `_redirects` — Cloudflare rejects it as an infinite loop (error 100324).
+This is a **Pages** app (not a Workers script). SPA fallback is `dist/404.html`
+(copied from `index.html` in `npm run build`). Do **not** use
+`/* /index.html 200` in `_redirects` — that triggers Cloudflare error 100324
+when the project is treated as a Worker.
 
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name packomania
 ```
+
+Or connect GitHub `Friday9i/packomania` in the Cloudflare dashboard as a **Pages** project
+(Workers & Pages → Create → Pages → Connect to Git), build `npm run build`, output `dist`.
+
