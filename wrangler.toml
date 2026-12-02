@@ -1,0 +1,10 @@
+name = "packomania"
+compatibility_date = "2025-11-01"
+pages_build_output_dir = "dist"
+
+# Preferred SPA handling for current Cloudflare Pages / static assets
+# (replaces /* /index.html 200 which triggers infinite-loop error 100324)
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+html_handling = "auto"

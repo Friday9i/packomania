@@ -24,8 +24,11 @@ npm run preview
 
 ## Deploy (Cloudflare Pages)
 
-`public/_redirects` provides SPA fallback. After `npm run build`:
+SPA routing uses `dist/404.html` (copy of `index.html`) plus `wrangler.toml`
+`assets.not_found_handling = "single-page-application"`.  
+Do **not** use `/* /index.html 200` in `_redirects` — Cloudflare rejects it as an infinite loop (error 100324).
 
 ```bash
+npm run build
 npx wrangler pages deploy dist --project-name packomania
 ```
