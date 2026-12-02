@@ -52,7 +52,7 @@ export default function HomePage() {
             <circle className="disk disk-6" cx="132" cy="168" r="42" />
             <circle className="disk disk-7" cx="210" cy="210" r="42" />
           </svg>
-          <img className="hero__photo" src="/cci.gif" alt="" />
+          <img className="hero__photo" src="https://www.packomania.com/cci.gif" alt="" />
         </div>
       </header>
 

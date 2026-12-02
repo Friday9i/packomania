@@ -139,7 +139,7 @@ export default function CciPage() {
               rel="noreferrer"
               title={`N = ${n}`}
             >
-              <img src={`/samples/cci${n}.gif`} alt={`Packing for N = ${n}`} />
+              <img src={`https://www.packomania.com/cci/pic/cci${n}.gif`} alt={`Packing for N = ${n}`} />
               <span>N = {n}</span>
             </a>
           ))}
