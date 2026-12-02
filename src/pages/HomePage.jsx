@@ -25,11 +25,10 @@ export default function HomePage() {
       <SiteNav active="home" />
       <header className="hero">
         <div className="hero__copy">
-          <p className="hero__eyebrow">Circle & sphere packing archive</p>
-          <h1 className="hero__brand">Packomania</h1>
+          <p className="hero__eyebrow">Packing catalogue</p>
+          <h1 className="hero__brand">Packman</h1>
           <p className="hero__lede">
-            Best-known packings of equal and unequal objects in containers — a living
-            mathematical catalogue, redesigned for clarity.
+            Equal and unequal packings in containers — browse the catalogue and results.
           </p>
           <div className="hero__cta">
             <Link className="btn btn-primary" to="/cci">
@@ -63,7 +62,7 @@ export default function HomePage() {
           Bidisperse catalogue PDF
           <span className="date-chip">{siteMeta.links.cataloguePdfDate}</span>
         </a>
-        <a href={siteMeta.links.wizard} target="_blank" rel="noreferrer">Packomania wizard</a>
+        <a href={siteMeta.links.wizard} target="_blank" rel="noreferrer">Packing wizard</a>
       </section>
 
       <p className="dedication">{siteMeta.dedication}</p>

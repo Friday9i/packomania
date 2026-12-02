@@ -117,12 +117,12 @@ export default function CciPage() {
       <header className="cci-hero">
         <div className="cci-hero__copy">
           <p className="cci-kicker">
-            <Link to="/">Packomania</Link> / Circles in a circle
+            <Link to="/">Packman</Link> / Circles in a circle
           </p>
           <h1>{cci.title}</h1>
           <p className="cci-lede">
-            Complete catalogue through <strong>N = {cci.completeUpTo}</strong>, with additional
-            researched values beyond. Last update <time>{cci.lastUpdate}</time>.
+            Results through <strong>N = {cci.completeUpTo}</strong>, plus more values beyond.
+            Last update <time>{cci.lastUpdate}</time>.
           </p>
           <div className="cci-hero__cta">
             <a className="btn btn-primary" href="#results">Open results table</a>
@@ -158,7 +158,7 @@ export default function CciPage() {
       <main className="cci-main">
         <section id="overview" className="cci-block">
           <h2>Overview</h2>
-          <p>Jump to picture galleries by N range (opens original Packomania pages).</p>
+          <p>Jump to picture galleries by N range (opens linked source pages).</p>
           <div className="range-grid">
             {cci.overview.map((r) => (
               <button
@@ -224,7 +224,7 @@ export default function CciPage() {
           <div className="table-toolbar">
             <label className="field">
               <span>Search N / author / ref</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. 91, Specht, [31]" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. 91, author, [31]" />
             </label>
             <form className="field jump-form" onSubmit={onJump}>
               <span>Jump to N</span>
@@ -299,17 +299,17 @@ export default function CciPage() {
 
         <section id="applications" className="cci-block">
           <h2>Applications</h2>
-          <p>Cutting equal circles from a circular plate? Use the original calculation form:</p>
+          <p>Need a cutting layout for equal circles in a plate? Open the calculation form:</p>
           <p>
             <a className="btn btn-primary" href="https://www.packomania.com/cci/cci.html#Applications" target="_blank" rel="noreferrer">
-              Open calculation form on packomania.com
+              Open calculation form
             </a>
           </p>
         </section>
 
         <section id="history" className="cci-block">
           <h2>History of updates</h2>
-          <p>Results come from an ongoing search. Recent highlights:</p>
+          <p>Recent catalogue highlights:</p>
           {cci.history?.length ? (
             <ul className="history-list">
               {cci.history.slice(0, 8).map((h) => (
@@ -321,7 +321,7 @@ export default function CciPage() {
           ) : null}
           <p>
             <a href="https://www.packomania.com/cci/cci.html#Updates" target="_blank" rel="noreferrer">
-              Full update history on packomania.com
+              Full update history
             </a>
           </p>
         </section>
@@ -337,7 +337,7 @@ export default function CciPage() {
           </ol>
           <p>
             <a href="https://www.packomania.com/cci/cci.html#References" target="_blank" rel="noreferrer">
-              Full reference list on packomania.com
+              Full reference list
             </a>
           </p>
         </section>

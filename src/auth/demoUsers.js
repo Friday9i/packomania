@@ -21,9 +21,9 @@ export const DEMO_USERS = {
   manager: {
     id: 'manager',
     role: 'manager',
-    label: 'Manager (Eckard)',
-    name: 'Eckard Specht',
-    email: 'eckard@demo',
+    label: 'Manager',
+    name: 'Manager',
+    email: 'manager@demo',
     password: 'demo',
     description: 'Queue overview, auto accept/reject outcomes, hold notes.',
   },

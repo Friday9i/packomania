@@ -1,6 +1,8 @@
-# Packomania (prototype)
+# Packman (prototype)
 
-Modern redesign of [packomania.com](https://www.packomania.com/) with home catalogue, CCI results explorer, demo auth, and `.pck` submission MVP.
+UI brand: **Packman**. Repo / Pages project name remains `packomania`.
+
+Home catalogue, CCI results explorer, demo auth, and `.pck` submission MVP.
 
 ## Develop
 
@@ -20,7 +22,7 @@ npm run preview
 
 - Visitor — browse only
 - User — `user@demo` / `demo`
-- Manager (Eckard) — `eckard@demo` / `demo`
+- Manager — `manager@demo` / `demo`
 
 ## Deploy (Cloudflare Pages)
 
@@ -36,4 +38,3 @@ npx wrangler pages deploy dist --project-name packomania
 
 Or connect GitHub `Friday9i/packomania` in the Cloudflare dashboard as a **Pages** project
 (Workers & Pages → Create → Pages → Connect to Git), build `npm run build`, output `dist`.
-

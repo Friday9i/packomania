@@ -8,7 +8,7 @@ export default function SiteNav({ active }) {
     <header className="top-chrome">
       <nav className="site-nav" aria-label="Primary">
         <Link to="/" className="brand-mark">
-          Packomania
+          Packman
         </Link>
         <div className="nav-links">
           <Link to="/" aria-current={active === 'home' ? 'page' : undefined}>

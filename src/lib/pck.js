@@ -1,4 +1,4 @@
-/** Packomania .pck parse + validate for equal circles in a unit circle. */
+/** Packman .pck parse + validate for equal circles in a unit circle. */
 
 const OVERLAP_TOL = 1e-11
 const BOUNDARY_TOL = 1e-11

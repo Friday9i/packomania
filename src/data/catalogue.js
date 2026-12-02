@@ -12,7 +12,6 @@ export const siteMeta = {
     wizard: 'https://hydra.ovgu.de/wizard.php',
     literature: `${P}/lit.html`,
     privacy: 'https://www.ovgu.de/datenschutzerklaerung.html',
-    authorEmail: 'mailto:eckard.specht@physik.uni-magdeburg.de',
   },
 }
 
@@ -49,7 +48,7 @@ export const sections = [
           { title: 'rᵢ = i⁻²⁄³', href: `${P}/ccic/ccic.html`, updated: '06-Jul-2026' },
           { title: 'rᵢ = i⁻¹⁄⁵', href: `${P}/ccib/ccib.html`, updated: '06-Jul-2026' },
           { title: 'Benchmark instances', href: `${P}/cciuneq/cciuneq.html`, updated: '02-Jun-2024' },
-          { title: 'Packomania wizard', href: 'https://hydra.ovgu.de/wizard.php', updated: '11-Jul-2026', revived: true },
+          { title: 'Packing wizard', href: 'https://hydra.ovgu.de/wizard.php', updated: '11-Jul-2026', revived: true },
         ],
         note: { text: 'ccin200', href: `${P}/ccin/ccin200.html` },
       },
