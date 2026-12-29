@@ -3,15 +3,13 @@ import { Link } from 'react-router-dom'
 import SiteNav from '../components/SiteNav.jsx'
 import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
+import CciDownloads from '../components/CciDownloads.jsx'
+import { formatSymmetry } from '../lib/cciDownloads.js'
 import './CciPage.css'
 import './AuthPages.css'
 
 const PAGE_SIZE = 50
 const SAMPLE_NS = [7, 19, 37, 61, 91]
-
-function formatSymmetry(sym) {
-  return sym || 'C₁'
-}
 
 export default function CciPage() {
   const [cci, setCci] = useState(null)
@@ -189,14 +187,7 @@ export default function CciPage() {
 
         <section id="download" className="cci-block">
           <h2>Download</h2>
-          <p>ASCII coordinates, PDFs, contact graphs, and TSP tours — hosted on the original site.</p>
-          <ul className="download-list">
-            {cci.downloads.map((d) => (
-              <li key={d.url}>
-                <a href={d.url} target="_blank" rel="noreferrer">{d.label}</a>
-              </li>
-            ))}
-          </ul>
+          <CciDownloads rows={rows} references={references} tableDate={cci.lastUpdate} />
         </section>
 
         <section id="results" className="cci-block">

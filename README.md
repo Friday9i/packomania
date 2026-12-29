@@ -38,3 +38,10 @@ npx wrangler pages deploy dist --project-name packomania
 
 Or connect GitHub `Friday9i/packomania` in the Cloudflare dashboard as a **Pages** project
 (Workers & Pages → Create → Pages → Connect to Git), build `npm run build`, output `dist`.
+
+## CCI downloads
+
+The `.pck`, `.7z` and `.txt` downloads are built in the browser from the current
+catalogue. Historical coordinates are a snapshot in `public/cci-packings`, made by
+`scripts/build-cci-packings.mjs` from https://www.packomania.com/cci/txt/cci_coords.tar.gz.
+Accepted uploads keep their `.pck` text in IndexedDB (`packomania.demo.packings`).

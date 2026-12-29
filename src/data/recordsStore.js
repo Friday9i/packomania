@@ -29,7 +29,7 @@ export function getBestForN(n, cciRows) {
   }
 }
 
-export function applyAcceptedRecord(n, { radius, density, authors }) {
+export function applyAcceptedRecord(n, { radius, density, authors, packingId }) {
   const overlay = loadRecordOverlay()
   overlay[String(n)] = {
     n,
@@ -38,6 +38,7 @@ export function applyAcceptedRecord(n, { radius, density, authors }) {
     authors,
     reference: 'demo submission',
     source: 'submission',
+    ...(packingId ? { packingId } : {}),
     updatedAt: new Date().toISOString(),
   }
   saveRecordOverlay(overlay)
@@ -126,6 +127,8 @@ export function mergeRowsWithOverlay(rows) {
       density: o.density != null ? String(o.density) : row.density,
       authors: o.authors || row.authors,
       reference: o.reference || row.reference,
+      overlaySource: o.source,
+      packingId: o.packingId || null,
       fromSubmission: o.source === 'submission' || o.source === 'sandbox',
     }
   })

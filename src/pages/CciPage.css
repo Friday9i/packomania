@@ -26,7 +26,15 @@
 .range-chip.is-active, .range-chip:hover { border-color: var(--teal); color: var(--teal-deep); background: var(--teal-mist); }
 .hint { font-size: 0.88rem; }
 .linkish { appearance: none; border: 0; background: none; color: var(--teal-deep); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
-.download-list { columns: 2; gap: 1.5rem; margin: 0.8rem 0 0; padding-left: 1.1rem; }
+.download-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.download-card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,0.55); }
+.download-card h3 { margin: 0; font-size: 1.1rem; }
+.download-card p { margin: 0; flex: 1; color: var(--ink-soft); font-size: 0.9rem; }
+.download-card input { min-width: 0; width: 100%; box-sizing: border-box; }
+.download-card .btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+.cci-block > p.download-status { margin: 0.8rem 0 0; font-size: 0.92rem; font-weight: 600; color: var(--teal-deep); }
+.cci-block > p.download-status.is-error { color: var(--warn); }
+.download-status:empty { display: none; }
 .legend { margin: 1rem 0; border: 1px solid var(--line); padding: 0.6rem 0.9rem; background: rgba(255,255,255,0.4); }
 .legend summary { cursor: pointer; font-weight: 650; }
 .legend dl { margin: 0.75rem 0 0.25rem; display: grid; gap: 0.55rem; }
@@ -60,9 +68,10 @@
 @media (max-width: 900px) {
   .cci-samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .table-toolbar { grid-template-columns: 1fr; }
-  .download-list { columns: 1; }
+  .download-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .cci-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cci-toc { position: static; }
 }
+#download { max-width: calc(100vw - 2.5rem); }

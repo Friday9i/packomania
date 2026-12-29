@@ -4,6 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { loadSubmissions, updateSubmission, clearSubmissions } from '../data/submissionsStore.js'
 import { enableBeatableSandbox, clearDemoOverlays, getSandboxInfo } from '../data/recordsStore.js'
+import { clearPackings } from '../data/packingStore.js'
 import './AuthPages.css'
 
 export default function ManagerPage() {
@@ -57,6 +58,7 @@ export default function ManagerPage() {
               onClick={() => {
                 clearDemoOverlays()
                 clearSubmissions()
+                clearPackings().catch(() => {})
                 setMsg('Cleared demo records and submission history.')
                 refresh()
               }}

@@ -1,7 +1,7 @@
+import { authorParts } from '../lib/cciDownloads.js'
+
 export default function AuthorCell({ authors, reference, refIds = [], references = [] }) {
-  const ref = refIds[0] != null ? references.find((r) => r.id === refIds[0]) : null
-  const label = authors || ref?.authors || null
-  const cite = reference || (refIds[0] != null ? `[${refIds[0]}]` : null)
+  const { ref, label, cite } = authorParts({ authors, reference, refIds }, references)
 
   if (!label && !cite) return <span className="muted">—</span>
 

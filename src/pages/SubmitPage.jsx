@@ -5,6 +5,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { parsePckText, validateEqualCirclesInCircle, judgeAgainstRecord } from '../lib/pck.js'
 import { getBestForN, applyAcceptedRecord } from '../data/recordsStore.js'
+import { savePacking, deletePacking } from '../data/packingStore.js'
 import { addSubmission } from '../data/submissionsStore.js'
 import './AuthPages.css'
 
@@ -71,7 +72,14 @@ export default function SubmitPage() {
         const current = getBestForN(n, cciRows)
         const verdict = judgeAgainstRecord(packing, validation, current)
         if (verdict.status === 'accepted') {
-          applyAcceptedRecord(n, { radius: packing.radius, density: validation.density, authors: packing.author })
+          let packingId = null
+          try {
+            packingId = await savePacking(item.text)
+          } catch {
+            verdict.reason += ' The browser could not store the coordinates, so this packing cannot be downloaded.'
+          }
+          applyAcceptedRecord(n, { radius: packing.radius, density: validation.density, authors: packing.author, packingId })
+          deletePacking(current?.packingId).catch(() => {})
         }
         out.push(addSubmission({
           submitterId: user.id, submitterName: user.name, submitterEmail: user.email,

@@ -1,0 +1,132 @@
+import { buildSevenZip, crc32, deflateEntry, inflateRaw } from './sevenZip.js'
+
+const BASE = '/cci-packings/'
+const EMPTY = '—'
+
+export const pckName = (n) => `cci${n}.pck`
+export const formatSymmetry = (sym) => sym || 'C₁'
+
+export function authorParts({ authors, reference, refIds = [] }, references = []) {
+  const ref = refIds[0] != null ? references.find((r) => r.id === refIds[0]) : null
+  return {
+    ref,
+    label: authors || ref?.authors || null,
+    cite: reference || (refIds[0] != null ? `[${refIds[0]}]` : null),
+  }
+}
+
+const METRICS = ['radius', 'distance', 'ratio', 'density', 'contacts', 'loose', 'boundary', 'core']
+
+export function tableToText(rows, references) {
+  const cell = (v) => (v == null ? EMPTY : String(v).replace(/[\t\r\n]+/g, ' '))
+  const lines = [['n', ...METRICS, 'symmetry', 'author', 'reference'].join('\t')]
+  for (const r of rows) {
+    const { label, cite } = authorParts(r, references)
+    lines.push(
+      [r.n, ...METRICS.map((k) => r[k]), formatSymmetry(r.symmetry), label, cite].map(cell).join('\t'),
+    )
+  }
+  return lines.join('\n') + '\n'
+}
+
+async function get(url, init) {
+  const res = await fetch(url, init)
+  if (!res.ok) throw new Error(`Could not load catalogue packings (HTTP ${res.status}).`)
+  return res
+}
+
+export function indexCatalogue(index) {
+  const byN = new Map()
+  for (const chunk of index.chunks) {
+    let offset = 0
+    for (const [n, radius, , packedSize, size, crc] of chunk.entries) {
+      byN.set(n, { n, radius, file: chunk.file, offset, packedSize, size, crc })
+      offset += packedSize
+    }
+  }
+  return { ...index, byN }
+}
+
+let cataloguePromise
+export function loadCatalogue() {
+  cataloguePromise ??= get(BASE + 'index.json')
+    .then((r) => r.json())
+    .then(indexCatalogue)
+    .catch((err) => {
+      cataloguePromise = undefined
+      throw err
+    })
+  return cataloguePromise
+}
+
+async function fetchChunk(file) {
+  return new Uint8Array(await (await get(BASE + file)).arrayBuffer())
+}
+
+async function fetchSlice({ file, offset, packedSize }) {
+  const res = await get(BASE + file, { headers: { Range: `bytes=${offset}-${offset + packedSize - 1}` } })
+  const bytes = new Uint8Array(await res.arrayBuffer())
+  return res.status === 206 ? bytes : bytes.subarray(offset, offset + packedSize)
+}
+
+// The weakened sandbox row has no packing of its own and keeps the catalogue one.
+const isAccepted = (row) => row.overlaySource === 'submission'
+
+/** Returns { text, source, radius } or { missing: true }. */
+export async function getPacking(row, { loadPacking, catalogue = loadCatalogue, slice = fetchSlice }) {
+  if (isAccepted(row)) {
+    const text = await loadPacking(row.packingId)
+    return text ? { text, source: 'accepted', radius: row.radius } : { missing: true }
+  }
+  const entry = (await catalogue()).byN.get(row.n)
+  if (!entry) return { missing: true }
+  const raw = await inflateRaw(await slice(entry))
+  if (crc32(raw) !== entry.crc) throw new Error(`Catalogue data for N=${row.n} is damaged.`)
+  return { text: new TextDecoder().decode(raw), source: 'catalogue', radius: entry.radius }
+}
+
+export async function getArchive(rows, { loadPacking, catalogue = loadCatalogue, chunk = fetchChunk, onProgress }) {
+  const { byN, chunks } = await catalogue()
+  const loaded = new Map()
+  const queue = chunks.map((c) => c.file)
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      while (queue.length) {
+        const file = queue.shift()
+        loaded.set(file, await chunk(file))
+        onProgress?.(loaded.size / chunks.length)
+      }
+    }),
+  )
+
+  const entries = []
+  const missing = []
+  for (const row of rows) {
+    const name = pckName(row.n)
+    if (isAccepted(row)) {
+      const text = await loadPacking(row.packingId)
+      if (text) entries.push(await deflateEntry(name, text))
+      else missing.push(row.n)
+      continue
+    }
+    const e = byN.get(row.n)
+    if (!e) {
+      missing.push(row.n)
+      continue
+    }
+    const packed = loaded.get(e.file).subarray(e.offset, e.offset + e.packedSize)
+    entries.push({ name, packed, size: e.size, crc: e.crc })
+  }
+  return { parts: buildSevenZip(entries), count: entries.length, missing }
+}
+
+export function saveFile(parts, name, type) {
+  const url = URL.createObjectURL(new Blob(parts, { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
