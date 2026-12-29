@@ -78,14 +78,50 @@ export function getSandboxInfo() {
   }
 }
 
+// Placeholder for columns whose counting rules are not confirmed yet.
+const NOT_AVAILABLE = 'NA'
+
+const HEX_DENSITY = Math.PI / (2 * Math.sqrt(3))
+
+// Cantrell's conjectured upper bound on 1/radius.
+function cantrellBound(n) {
+  const rho = HEX_DENSITY
+  return 1 + (Math.sqrt((4 * rho - 1) ** 2 + 16 * rho * (n - 1)) - 1) / (4 * rho)
+}
+
+// Same definitions and precision as the catalogue rows in cci.json:
+// distance = 2r / (1 - r) (point packing in the unit circle), ratio = 1 / r.
+export function deriveCciMetrics(n, radius) {
+  const r = Number(radius)
+  const ratio = 1 / r
+  return {
+    distance: n >= 2 && r < 1 ? ((2 * r) / (1 - r)).toFixed(12) : null,
+    ratio: ratio.toFixed(10),
+    cantrellViolated: ratio > cantrellBound(n),
+  }
+}
+
 export function mergeRowsWithOverlay(rows) {
   const overlay = loadRecordOverlay()
   if (!Object.keys(overlay).length) return rows
   return rows.map((row) => {
     const o = overlay[String(row.n)]
     if (!o) return row
+    // Derived on every load, so records stored before this fix are corrected too.
+    const accepted =
+      o.source === 'submission'
+        ? {
+            ...deriveCciMetrics(row.n, o.radius),
+            contacts: NOT_AVAILABLE,
+            loose: NOT_AVAILABLE,
+            boundary: NOT_AVAILABLE,
+            core: NOT_AVAILABLE,
+            symmetry: NOT_AVAILABLE,
+          }
+        : null
     return {
       ...row,
+      ...accepted,
       radius: String(o.radius),
       density: o.density != null ? String(o.density) : row.density,
       authors: o.authors || row.authors,
