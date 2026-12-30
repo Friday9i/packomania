@@ -55,12 +55,16 @@ export default function ManagerPage() {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => {
+              onClick={async () => {
                 clearDemoOverlays()
                 clearSubmissions()
-                clearPackings().catch(() => {})
-                setMsg('Cleared demo records and submission history.')
                 refresh()
+                try {
+                  await clearPackings()
+                  setMsg('Cleared demo records, stored packings and submission history.')
+                } catch {
+                  setMsg('Cleared demo records and submission history, but the browser could not clear stored packings.')
+                }
               }}
             >
               Reset demo data

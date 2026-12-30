@@ -3,10 +3,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   applyAcceptedRecord,
+  clearDemoOverlays,
+  getBestForN,
   deriveCciMetrics,
   enableBeatableSandbox,
   mergeRowsWithOverlay,
 } from '../src/data/recordsStore.js'
+
+import { judgeAgainstRecord } from '../src/lib/pck.js'
 
 const { rows } = JSON.parse(readFileSync(new URL('../src/data/cci.json', import.meta.url)))
 const byN = (list, n) => list.find((r) => r.n === n)
@@ -76,4 +80,19 @@ test('an improvement past the Cantrell bound clears the orange flag', () => {
 test('the sandbox row keeps its catalogue columns until a packing is accepted', () => {
   enableBeatableSandbox(rows)
   assert.equal(byN(mergeRowsWithOverlay(rows), 37).contacts, byN(rows, 37).contacts)
+})
+
+test('resetting demo data lets the same packings be accepted again', () => {
+  const earlier = { 2000: 0.020949969819937398, 2001: 0.020938359230027983, 2002: 0.02093441727618241 }
+  const judge = (n) => {
+    const radius = earlier[n]
+    return judgeAgainstRecord({}, { ok: true, n, radius, density: n * radius ** 2 }, getBestForN(n, rows)).status
+  }
+  for (const n of [2000, 2001, 2002]) {
+    assert.equal(byN(rows, n).contacts, 'NA')
+    applyAcceptedRecord(n, { radius: earlier[n], density: n * earlier[n] ** 2, authors: 'Tester' })
+    assert.equal(judge(n), 'rejected')
+  }
+  clearDemoOverlays()
+  for (const n of [2000, 2001, 2002]) assert.equal(judge(n), 'accepted')
 })
