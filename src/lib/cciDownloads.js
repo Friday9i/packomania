@@ -1,4 +1,4 @@
-import { formatDistance, formatPackingRadius, formatRadius } from './precision.js'
+import { formatMetric, formatPacking } from './precision.js'
 import { buildSevenZip, crc32, deflateEntry, inflateRaw } from './sevenZip.js'
 
 const BASE = '/cci-packings/'
@@ -21,13 +21,13 @@ export function displayDistance(row) {
   if (row.distance == null) return row.distance
   if (row.overlaySource === 'submission') {
     const r = Number(row.radius)
-    return formatDistance((2 * r) / (1 - r))
+    return formatMetric((2 * r) / (1 - r))
   }
-  return formatDistance(row.distance)
+  return formatMetric(row.distance)
 }
 
 function displayMetric(row, key) {
-  if (key === 'radius') return formatRadius(row.radius)
+  if (key === 'radius' || key === 'density') return formatMetric(row[key])
   if (key === 'distance') return displayDistance(row)
   return row[key]
 }
@@ -93,7 +93,7 @@ const isAccepted = (row) => row.overlaySource === 'submission'
 export async function getPacking(row, { loadPacking, catalogue = loadCatalogue, slice = fetchSlice }) {
   if (isAccepted(row)) {
     const text = await loadPacking(row.packingId)
-    return text ? { text: formatPackingRadius(text), source: 'accepted', radius: row.radius } : { missing: true }
+    return text ? { text: formatPacking(text), source: 'accepted', radius: row.radius } : { missing: true }
   }
   const entry = (await catalogue()).byN.get(row.n)
   if (!entry) return { missing: true }
@@ -122,7 +122,7 @@ export async function getArchive(rows, { loadPacking, catalogue = loadCatalogue,
     const name = packingName(row.n)
     if (isAccepted(row)) {
       const text = await loadPacking(row.packingId)
-      if (text) entries.push(await deflateEntry(name, formatPackingRadius(text)))
+      if (text) entries.push(await deflateEntry(name, formatPacking(text)))
       else missing.push(row.n)
       continue
     }

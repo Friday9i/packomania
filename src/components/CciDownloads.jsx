@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatRadius } from '../lib/precision.js'
+import { formatMetric } from '../lib/precision.js'
 import { loadPacking } from '../data/packingStore.js'
 import { getArchive, getPacking, loadCatalogue, packingName, saveFile, tableToText } from '../lib/cciDownloads.js'
 
@@ -53,7 +53,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
       saveFile([p.text], packingName(n), TEXT)
       let text = `Downloaded ${packingName(n)}${p.source === 'accepted' ? ' (accepted submission)' : ''}.`
       if (p.source === 'catalogue' && p.radius !== row.radius) {
-        text += ` This file has radius ${formatRadius(p.radius)}; the table shows ${formatRadius(row.radius)}.`
+        text += ` This file has radius ${formatMetric(p.radius)}; the table shows ${formatMetric(row.radius)}.`
       }
       return { text }
     })

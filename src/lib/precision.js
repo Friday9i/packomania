@@ -1,31 +1,44 @@
-// Display and export precision, in significant digits. Stored values and
-// submission comparisons keep full precision.
-export const RADIUS_DIGITS = 16
-export const DISTANCE_DIGITS = 13
+// Display and export precision, in digits after the decimal point.
+// Values are truncated toward zero. Stored values and submission
+// comparisons keep full precision.
+export const METRIC_DECIMALS = 13
+export const COORD_DECIMALS = 16
 
-function significant(value, digits) {
+const DECIMAL = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/
+
+// Works on the decimal digits, so binary floating-point error cannot shift the result.
+export function truncateDecimals(value, places) {
   if (value == null || value === '') return value
-  const x = Number(value)
-  if (!Number.isFinite(x) || x === 0) return String(value)
-  const s = x.toPrecision(digits)
-  if (!s.includes('e')) return s
-  const exp = Number(s.split('e')[1])
-  return exp < 0 ? x.toFixed(Math.min(100, digits - 1 - exp)) : s
+  const m = String(value).trim().match(DECIMAL)
+  if (!m || !(m[2] || m[3])) return String(value)
+  let digits = m[2] + (m[3] || '')
+  let point = m[2].length + Number(m[4] || 0)
+  if (point < 0) {
+    digits = '0'.repeat(-point) + digits
+    point = 0
+  }
+  digits = digits.padEnd(point + places, '0')
+  const int = digits.slice(0, point).replace(/^0+/, '') || '0'
+  const out = `${int}.${digits.slice(point, point + places)}`
+  return m[1] === '-' && /[1-9]/.test(out) ? `-${out}` : out
 }
 
-export const formatRadius = (v) => significant(v, RADIUS_DIGITS)
-export const formatDistance = (v) => significant(v, DISTANCE_DIGITS)
+export const formatMetric = (v) => truncateDecimals(v, METRIC_DECIMALS)
+export const formatCoord = (v) => truncateDecimals(v, COORD_DECIMALS)
 
-// Rewrites only the radius line of a packing file.
-export function formatPackingRadius(text) {
-  let done = false
+// Packing layout: radius, author line, then "x y [extra...]" per circle.
+export function formatPacking(text) {
+  let seen = 0
   return text
     .split(/(\r?\n)/)
     .map((line) => {
       const t = line.trim()
-      if (done || !t || t.startsWith('#')) return line
-      done = true
-      return formatRadius(t)
+      if (!t || t.startsWith('#')) return line
+      seen++
+      if (seen === 1) return formatMetric(t)
+      if (seen === 2) return line
+      const [x, y, ...rest] = t.split(/[\s,]+/).filter(Boolean)
+      return [formatCoord(x), formatCoord(y), ...rest].join(' ')
     })
     .join('')
 }

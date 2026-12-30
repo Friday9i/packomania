@@ -5,7 +5,7 @@ import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
 import { displayDistance, formatSymmetry } from '../lib/cciDownloads.js'
-import { formatRadius } from '../lib/precision.js'
+import { formatMetric } from '../lib/precision.js'
 import { groupOverview } from '../lib/overviewRanges.js'
 import './CciPage.css'
 import './AuthPages.css'
@@ -266,10 +266,10 @@ export default function CciPage() {
                     <td className="col-n" data-has-bg={r.nBg ? '1' : undefined}>
                       <a href={r.picture} target="_blank" rel="noreferrer">{r.n}</a>
                     </td>
-                    <td className={r.proven ? 'is-proven' : undefined}>{formatRadius(r.radius) ?? '—'}</td>
+                    <td className={r.proven ? 'is-proven' : undefined}>{formatMetric(r.radius) ?? '—'}</td>
                     <td>{displayDistance(r) ?? '—'}</td>
                     <td className={r.cantrellViolated ? 'is-cantrell' : undefined}>{r.ratio ?? '—'}</td>
-                    <td>{r.density ?? '—'}</td>
+                    <td>{formatMetric(r.density) ?? '—'}</td>
                     <td>{r.contacts ?? '—'}</td>
                     <td>{r.loose ?? '—'}</td>
                     <td>{r.boundary ?? '—'}</td>

@@ -5,7 +5,7 @@ import { inflateRawSync } from 'node:zlib'
 import { applyAcceptedRecord, enableBeatableSandbox, mergeRowsWithOverlay } from '../src/data/recordsStore.js'
 import { getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
 import { formatChunk, readIndex } from '../scripts/format-cci-packings.mjs'
-import { formatPackingRadius, formatRadius } from '../src/lib/precision.js'
+import { formatMetric, formatPacking, truncateDecimals } from '../src/lib/precision.js'
 import { fileURLToPath } from 'node:url'
 import { isPackingFile, parsePckText } from '../src/lib/pck.js'
 
@@ -14,7 +14,7 @@ const dir = new URL('../public/cci-packings/', import.meta.url)
 const cat = indexCatalogue(JSON.parse(readFileSync(new URL('index.json', dir))))
 const read = (f) => new Uint8Array(readFileSync(new URL(f, dir)))
 const stored = new Map([['id1', '0.021\nTester\n0 0\n']])
-const exported = '0.02100000000000000\nTester\n0 0\n'
+const exported = '0.0210000000000\nTester\n0.0000000000000000 0.0000000000000000\n'
 const deps = {
   catalogue: async () => cat,
   chunk: async (f) => read(f),
@@ -64,9 +64,9 @@ test('the sandbox row keeps the catalogue packing', async () => {
 test('table text mirrors displayed values', () => {
   const lines = tableToText(seed(), references).trim().split('\n').map((l) => l.split('\t'))
   assert.equal(lines.length, rows.length + 1)
-  assert.deepEqual(lines[1], ['1', '1.000000000000000', '—', '1.0000000000', '1.000000000000', '1', '—', '1', '—', 'C₁', '—', '—'])
+  assert.deepEqual(lines[1], ['1', '1.0000000000000', '—', '1.0000000000', '1.0000000000000', '1', '—', '1', '—', 'C₁', '—', '—'])
   const r = lines.find((l) => l[0] === '2000')
-  assert.deepEqual(r.slice(2, 4), [((2 * 0.021) / (1 - 0.021)).toPrecision(13), (1 / 0.021).toFixed(10)])
+  assert.deepEqual(r.slice(2, 4), [formatMetric((2 * 0.021) / (1 - 0.021)), (1 / 0.021).toFixed(10)])
   assert.deepEqual(r.slice(5), ['NA', 'NA', 'NA', 'NA', 'NA', 'Tester', 'demo submission'])
 })
 
@@ -79,12 +79,26 @@ test('packings use .txt and uploads still accept .pck', async () => {
   assert.match(parsePckText(tableToText(rows.slice(0, 3), references)).error, /summary table/)
 })
 
-test('export precision changes only the radius line', () => {
-  assert.equal(formatRadius('0.020949969819937398'), '0.02094996981993740')
-  assert.equal(formatPackingRadius('# c\r\n0.5\r\nA\r\n0.1 0.2\r\n'), '# c\r\n0.5000000000000000\r\nA\r\n0.1 0.2\r\n')
+test('export precision truncates toward zero', () => {
+  assert.equal(truncateDecimals('1.239', 2), '1.23')
+  assert.equal(truncateDecimals('-1.239', 2), '-1.23')
+  assert.equal(truncateDecimals(0.29, 2), '0.29')
+  assert.equal(truncateDecimals('-0.001', 2), '0.00')
+  assert.equal(truncateDecimals(1.5e-7, 8), '0.00000015')
+  assert.equal(truncateDecimals('-.5', 2), '-0.50')
+  assert.equal(formatMetric('0.020949969819937398'), '0.0209499698199')
+  assert.equal(
+    formatPacking('# c\r\n0.12345678901239\r\nA\r\n-0.12345678901234569,0.5 9\r\n'),
+    '# c\r\n0.1234567890123\r\nA\r\n-0.1234567890123456 0.5000000000000000 9\r\n',
+  )
   const path = fileURLToPath(dir)
   const { data, chunk } = formatChunk(path, readIndex(path).chunks[0])
   const text = inflateRawSync(data.subarray(0, chunk.entries[0][3])).toString()
-  assert.equal(text, '1.000000000000000\nunknown\n0.000000000000 0.000000000000\n')
+  assert.equal(text, '1.0000000000000\nunknown\n0.0000000000000000 0.0000000000000000\n')
   assert.equal(chunk.entries[0][1], '1.000000000000')
+})
+
+test('table text truncates density', () => {
+  const line = tableToText(seed(), references).split('\n').find((l) => l.startsWith('2000\t'))
+  assert.equal(line.split('\t')[4], '0.8820000000000')
 })

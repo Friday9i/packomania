@@ -1,10 +1,10 @@
-// Re-encodes the packing snapshot with the export radius precision.
+// Re-encodes the packing snapshot with the export precision.
 // The committed snapshot in public/cci-packings stays untouched.
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib'
-import { formatPackingRadius } from '../src/lib/precision.js'
+import { formatPacking } from '../src/lib/precision.js'
 
 export function readIndex(dir) {
   return JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'))
@@ -17,7 +17,7 @@ export function formatChunk(dir, chunk) {
   const entries = chunk.entries.map(([n, radius, author, packedSize]) => {
     const text = inflateRawSync(src.subarray(offset, offset + packedSize)).toString('utf8')
     offset += packedSize
-    const raw = Buffer.from(formatPackingRadius(text))
+    const raw = Buffer.from(formatPacking(text))
     const packed = deflateRawSync(raw, { level: 6 })
     parts.push(packed)
     return [n, radius, author, packed.length, raw.length, crc32(raw)]

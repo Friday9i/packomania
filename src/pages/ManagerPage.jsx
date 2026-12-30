@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { loadSubmissions, updateSubmission, clearSubmissions } from '../data/submissionsStore.js'
 import { enableBeatableSandbox, clearDemoOverlays, getSandboxInfo } from '../data/recordsStore.js'
-import { formatRadius } from '../lib/precision.js'
+import { formatMetric } from '../lib/precision.js'
 import { clearPackings } from '../data/packingStore.js'
 import './AuthPages.css'
 
@@ -47,7 +47,7 @@ export default function ManagerPage() {
               disabled={!cciRows}
               onClick={() => {
                 const rec = enableBeatableSandbox(cciRows)
-                setMsg(`Sandbox on: N=37 radius weakened to ${formatRadius(rec.radius)} (real was ${formatRadius(rec.realRadius)}).`)
+                setMsg(`Sandbox on: N=37 radius weakened to ${formatMetric(rec.radius)} (real was ${formatMetric(rec.realRadius)}).`)
                 refresh()
               }}
             >
@@ -72,7 +72,7 @@ export default function ManagerPage() {
             </button>
             <Link className="btn btn-ghost" to="/submit">Upload as manager</Link>
           </div>
-          {sandbox ? <p className="hint">Sandbox active: N={sandbox.n}, weak={formatRadius(sandbox.weak)}, real={formatRadius(sandbox.real)}</p> : null}
+          {sandbox ? <p className="hint">Sandbox active: N={sandbox.n}, weak={formatMetric(sandbox.weak)}, real={formatMetric(sandbox.real)}</p> : null}
           {msg ? <p className="banner">{msg}</p> : null}
         </section>
         <section>
@@ -95,7 +95,7 @@ export default function ManagerPage() {
                       <td className="left">{r.submitterName}</td>
                       <td className="left">{r.filename}</td>
                       <td>{r.n ?? '—'}</td>
-                      <td>{r.radius != null ? formatRadius(r.radius) : '—'}</td>
+                      <td>{r.radius != null ? formatMetric(r.radius) : '—'}</td>
                       <td>{r.delta != null && Number.isFinite(r.delta) ? r.delta.toExponential(3) : '—'}</td>
                       <td className={`status is-${r.status}`}>{r.status}</td>
                       <td className="left">{r.reason}</td>
