@@ -5,6 +5,7 @@ import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
 import { formatSymmetry } from '../lib/cciDownloads.js'
+import { groupOverview } from '../lib/overviewRanges.js'
 import './CciPage.css'
 import './AuthPages.css'
 
@@ -27,7 +28,7 @@ export default function CciPage() {
     import('../data/cci.json').then((mod) => {
       if (!cancelled) {
         const data = mod.default
-        setCci({ ...data, rows: mergeRowsWithOverlay(data.rows) })
+        setCci({ ...data, rows: mergeRowsWithOverlay(data.rows), ranges: groupOverview(data.rows, data.overview) })
       }
     })
     return () => {
@@ -148,7 +149,6 @@ export default function CciPage() {
         <a href="#overview">Overview</a>
         <a href="#download">Download</a>
         <a href="#results">Results</a>
-        <a href="#applications">Applications</a>
         <a href="#history">History</a>
         <a href="#references">References</a>
       </nav>
@@ -156,29 +156,34 @@ export default function CciPage() {
       <main className="cci-main">
         <section id="overview" className="cci-block">
           <h2>Overview</h2>
-          <p>Jump to picture galleries by N range (opens linked source pages).</p>
+          <p>
+            Select a range to filter the results table. The link below it opens the source gallery where that
+            range starts, or the first picture when the source has no gallery.
+          </p>
           <div className="range-grid">
-            {cci.overview.map((r) => (
-              <button
-                key={r.label}
-                type="button"
-                className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
-                onClick={() => {
-                  setRangeFilter((prev) =>
-                    prev?.label === r.label ? null : { from: r.from, to: r.to, label: r.label },
-                  )
-                  document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })
-                }}
-              >
-                {r.label}
-              </button>
+            {cci.ranges.map((r) => (
+              <div key={r.label} className="range-item">
+                <button
+                  type="button"
+                  className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
+                  aria-pressed={rangeFilter?.label === r.label}
+                  onClick={() => {
+                    setRangeFilter((prev) =>
+                      prev?.label === r.label ? null : { from: r.from, to: r.to, label: r.label },
+                    )
+                    document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })
+                  }}
+                >
+                  {r.label}
+                </button>
+                <a className="range-link" href={r.href} target="_blank" rel="noreferrer">{r.target} ↗</a>
+              </div>
             ))}
           </div>
           <p className="hint">
-            Click a range to filter the table.
             {rangeFilter ? (
               <>
-                {' '}Active: <strong>{rangeFilter.label}</strong>.{' '}
+                Active: <strong>{rangeFilter.label}</strong>.{' '}
                 <button type="button" className="linkish" onClick={() => setRangeFilter(null)}>Clear</button>
               </>
             ) : null}
@@ -286,16 +291,6 @@ export default function CciPage() {
             <span>Page {safePage + 1} / {pageCount}</span>
             <button type="button" className="btn btn-ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}>Next</button>
           </div>
-        </section>
-
-        <section id="applications" className="cci-block">
-          <h2>Applications</h2>
-          <p>Need a cutting layout for equal circles in a plate? Open the calculation form:</p>
-          <p>
-            <a className="btn btn-primary" href="https://www.packomania.com/cci/cci.html#Applications" target="_blank" rel="noreferrer">
-              Open calculation form
-            </a>
-          </p>
         </section>
 
         <section id="history" className="cci-block">
