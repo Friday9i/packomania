@@ -1,3 +1,4 @@
+import { formatDistance, formatPackingRadius, formatRadius } from './precision.js'
 import { buildSevenZip, crc32, deflateEntry, inflateRaw } from './sevenZip.js'
 
 const BASE = '/cci-packings/'
@@ -15,6 +16,22 @@ export function authorParts({ authors, reference, refIds = [] }, references = []
   }
 }
 
+// Accepted rows derive distance from the full radius so the extra digits are real.
+export function displayDistance(row) {
+  if (row.distance == null) return row.distance
+  if (row.overlaySource === 'submission') {
+    const r = Number(row.radius)
+    return formatDistance((2 * r) / (1 - r))
+  }
+  return formatDistance(row.distance)
+}
+
+function displayMetric(row, key) {
+  if (key === 'radius') return formatRadius(row.radius)
+  if (key === 'distance') return displayDistance(row)
+  return row[key]
+}
+
 const METRICS = ['radius', 'distance', 'ratio', 'density', 'contacts', 'loose', 'boundary', 'core']
 
 export function tableToText(rows, references) {
@@ -23,7 +40,7 @@ export function tableToText(rows, references) {
   for (const r of rows) {
     const { label, cite } = authorParts(r, references)
     lines.push(
-      [r.n, ...METRICS.map((k) => r[k]), formatSymmetry(r.symmetry), label, cite].map(cell).join('\t'),
+      [r.n, ...METRICS.map((k) => displayMetric(r, k)), formatSymmetry(r.symmetry), label, cite].map(cell).join('\t'),
     )
   }
   return lines.join('\n') + '\n'
@@ -76,7 +93,7 @@ const isAccepted = (row) => row.overlaySource === 'submission'
 export async function getPacking(row, { loadPacking, catalogue = loadCatalogue, slice = fetchSlice }) {
   if (isAccepted(row)) {
     const text = await loadPacking(row.packingId)
-    return text ? { text, source: 'accepted', radius: row.radius } : { missing: true }
+    return text ? { text: formatPackingRadius(text), source: 'accepted', radius: row.radius } : { missing: true }
   }
   const entry = (await catalogue()).byN.get(row.n)
   if (!entry) return { missing: true }
@@ -105,7 +122,7 @@ export async function getArchive(rows, { loadPacking, catalogue = loadCatalogue,
     const name = packingName(row.n)
     if (isAccepted(row)) {
       const text = await loadPacking(row.packingId)
-      if (text) entries.push(await deflateEntry(name, text))
+      if (text) entries.push(await deflateEntry(name, formatPackingRadius(text)))
       else missing.push(row.n)
       continue
     }
