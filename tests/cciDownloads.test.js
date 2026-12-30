@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 import { applyAcceptedRecord, enableBeatableSandbox, mergeRowsWithOverlay } from '../src/data/recordsStore.js'
-import { getArchive, getPacking, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
-import { parsePckText } from '../src/lib/pck.js'
+import { getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
+import { isPackingFile, parsePckText } from '../src/lib/pck.js'
 
 const { rows, references } = JSON.parse(readFileSync(new URL('../src/data/cci.json', import.meta.url)))
 const dir = new URL('../public/cci-packings/', import.meta.url)
@@ -64,4 +64,13 @@ test('table text mirrors displayed values', () => {
   const r = lines.find((l) => l[0] === '2000')
   assert.deepEqual(r.slice(2, 4), [((2 * 0.021) / 0.979).toFixed(12), (1 / 0.021).toFixed(10)])
   assert.deepEqual(r.slice(5), ['NA', 'NA', 'NA', 'NA', 'NA', 'Tester', 'demo submission'])
+})
+
+test('packings use .txt and uploads still accept .pck', async () => {
+  assert.equal(packingName(91), 'cci91.txt')
+  const a = await getArchive([byN(rows, 91)], deps)
+  assert.ok(Buffer.from(a.parts.at(-1)).includes(Buffer.from('cci91.txt', 'utf16le')))
+  for (const f of ['cci91.txt', 'CCI91.TXT', 'cci91.pck']) assert.ok(isPackingFile(f))
+  assert.ok(!isPackingFile('cci91.csv'))
+  assert.match(parsePckText(tableToText(rows.slice(0, 3), references)).error, /summary table/)
 })

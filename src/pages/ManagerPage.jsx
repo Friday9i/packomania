@@ -37,7 +37,7 @@ export default function ManagerPage() {
           <h2>Demo tools</h2>
           <p>
             To demonstrate an <strong>accept</strong>, weaken the N=37 record, then upload{' '}
-            <a href="/samples/pck/cci37_record.pck" download>cci37_record.pck</a> as User.
+            <a href="/samples/pck/cci37_record.txt" download>cci37_record.txt</a> as User.
           </p>
           <div className="tool-row">
             <button

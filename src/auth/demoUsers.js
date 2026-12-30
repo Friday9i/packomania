@@ -16,7 +16,7 @@ export const DEMO_USERS = {
     name: 'Demo Submitter',
     email: 'user@demo',
     password: 'demo',
-    description: 'Upload .pck / zip for circles-in-a-circle; see your submissions.',
+    description: 'Upload .txt / zip for circles-in-a-circle; see your submissions.',
   },
   manager: {
     id: 'manager',

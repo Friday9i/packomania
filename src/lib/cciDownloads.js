@@ -3,7 +3,7 @@ import { buildSevenZip, crc32, deflateEntry, inflateRaw } from './sevenZip.js'
 const BASE = '/cci-packings/'
 const EMPTY = '—'
 
-export const pckName = (n) => `cci${n}.pck`
+export const packingName = (n) => `cci${n}.txt`
 export const formatSymmetry = (sym) => sym || 'C₁'
 
 export function authorParts({ authors, reference, refIds = [] }, references = []) {
@@ -102,7 +102,7 @@ export async function getArchive(rows, { loadPacking, catalogue = loadCatalogue,
   const entries = []
   const missing = []
   for (const row of rows) {
-    const name = pckName(row.n)
+    const name = packingName(row.n)
     if (isAccepted(row)) {
       const text = await loadPacking(row.packingId)
       if (text) entries.push(await deflateEntry(name, text))

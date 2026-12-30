@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadPacking } from '../data/packingStore.js'
-import { getArchive, getPacking, loadCatalogue, pckName, saveFile, tableToText } from '../lib/cciDownloads.js'
+import { getArchive, getPacking, loadCatalogue, packingName, saveFile, tableToText } from '../lib/cciDownloads.js'
 
 const TEXT = 'text/plain;charset=utf-8'
 
@@ -49,8 +49,8 @@ export default function CciDownloads({ rows, references, tableDate }) {
       if (p.missing) {
         return { error: true, text: `No coordinates are stored for the accepted packing N = ${n}, so there is nothing to download.` }
       }
-      saveFile([p.text], pckName(n), TEXT)
-      let text = `Downloaded ${pckName(n)}${p.source === 'accepted' ? ' (accepted submission)' : ''}.`
+      saveFile([p.text], packingName(n), TEXT)
+      let text = `Downloaded ${packingName(n)}${p.source === 'accepted' ? ' (accepted submission)' : ''}.`
       if (p.source === 'catalogue' && p.radius !== row.radius) {
         text += ` This file has radius ${p.radius}; the table shows ${row.radius}.`
       }
@@ -82,7 +82,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
       <p>
         Downloads cover the full catalogue in the results table
         {accepted.length ? `, including ${accepted.length} accepted submission${accepted.length === 1 ? '' : 's'}` : ', including any accepted submissions'}.
-        A <code>.pck</code> file holds the radius, the authors and one <code>x y</code> line per circle.
+        Each packing is a <code>cciN.txt</code> file with the radius, the authors and one <code>x y</code> line per circle.
       </p>
       <div className="download-grid">
         <form className="download-card" onSubmit={one}>
@@ -92,30 +92,30 @@ export default function CciDownloads({ rows, references, tableDate }) {
             <span>N</span>
             <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. 91" inputMode="numeric" />
           </label>
-          <button type="submit" className="btn btn-primary" disabled={busy}>Download .pck</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>Download packing (.txt)</button>
         </form>
         <div className="download-card">
           <h3>All packings</h3>
-          <p>One <code>.pck</code> file per N in a single archive (about 35 MB).</p>
+          <p>One <code>cciN.txt</code> file per N in a single archive (about 35 MB).</p>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={all}>Download .7z</button>
         </div>
         <div className="download-card">
           <h3>Table as text</h3>
           <p>All {rows.length} rows and columns of the results table, tab-separated.</p>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={table}>Download .txt</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={table}>Download table (.txt)</button>
         </div>
       </div>
       <p className={`download-status${status?.error ? ' is-error' : ''}`} role="status">{status?.text}</p>
       {unstored.length ? (
         <p className="hint">
           No coordinates were kept for accepted submissions N = {unstored.join(', ')}. They appear in the table
-          download but have no <code>.pck</code> file.
+          download but have no packing file.
         </p>
       ) : null}
       {newer ? (
         <p className="hint">
           Catalogue coordinates come from the {catalogue.sourceDate} source release. For {newer} values of N that
-          release has a different packing from the {tableDate} table, and the <code>.pck</code> file keeps the
+          release has a different packing from the {tableDate} table, and the packing file keeps the
           radius and authors that belong to its coordinates.
         </p>
       ) : null}

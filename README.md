@@ -2,7 +2,7 @@
 
 UI brand: **Packman**. Repo / Pages project name remains `packomania`.
 
-Home catalogue, CCI results explorer, demo auth, and `.pck` submission MVP.
+Home catalogue, CCI results explorer, demo auth, and packing submission MVP (`.txt`, legacy `.pck` also accepted).
 
 ## Develop
 
@@ -41,7 +41,7 @@ Or connect GitHub `Friday9i/packomania` in the Cloudflare dashboard as a **Pages
 
 ## CCI downloads
 
-The `.pck`, `.7z` and `.txt` downloads are built in the browser from the current
+The packing (`cciN.txt`), archive (`cci_packings.7z`) and table (`cci_table.txt`) downloads are built in the browser from the current
 catalogue. Historical coordinates are a snapshot in `public/cci-packings`, made by
 `scripts/build-cci-packings.mjs` from https://www.packomania.com/cci/txt/cci_coords.tar.gz.
-Accepted uploads keep their `.pck` text in IndexedDB (`packomania.demo.packings`).
+Accepted uploads keep their packing text in IndexedDB (`packomania.demo.packings`).

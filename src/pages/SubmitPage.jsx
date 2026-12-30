@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import JSZip from 'jszip'
 import SiteNav from '../components/SiteNav.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { parsePckText, validateEqualCirclesInCircle, judgeAgainstRecord } from '../lib/pck.js'
+import { isPackingFile, parsePckText, validateEqualCirclesInCircle, judgeAgainstRecord } from '../lib/pck.js'
 import { getBestForN, applyAcceptedRecord } from '../data/recordsStore.js'
 import { savePacking, deletePacking } from '../data/packingStore.js'
 import { addSubmission } from '../data/submissionsStore.js'
@@ -15,18 +15,18 @@ async function readFilesFromInput(fileList) {
   for (const file of files) {
     if (/\.zip$/i.test(file.name)) {
       const zip = await JSZip.loadAsync(file)
-      const entries = Object.values(zip.files).filter((f) => !f.dir && /\.pck$/i.test(f.name))
+      const entries = Object.values(zip.files).filter((f) => !f.dir && isPackingFile(f.name) && !/(^|\/)(__MACOSX\/|\._)/.test(f.name))
       if (!entries.length) {
-        texts.push({ filename: file.name, error: 'Zip contains no .pck files.' })
+        texts.push({ filename: file.name, error: 'Zip contains no .txt packing files.' })
         continue
       }
       for (const entry of entries) {
         texts.push({ filename: entry.name.split('/').pop(), text: await entry.async('string') })
       }
-    } else if (/\.pck$/i.test(file.name)) {
+    } else if (isPackingFile(file.name)) {
       texts.push({ filename: file.name, text: await file.text() })
     } else {
-      texts.push({ filename: file.name, error: 'Only .pck or .zip uploads are accepted.' })
+      texts.push({ filename: file.name, error: 'Only .txt or .zip uploads are accepted.' })
     }
   }
   return texts
@@ -100,16 +100,16 @@ export default function SubmitPage() {
       <main className="auth-page">
         <h1>Submit packing (CCI)</h1>
         <p className="lede">
-          Equal circles in a circle only for this demo. Format: line 1 radius, line 2 author(s), then
+          Equal circles in a circle only for this demo. One <code>.txt</code> file per packing, or a <code>.zip</code> of them. Format: line 1 radius, line 2 author(s), then
           x y centers (container radius 1 at origin). See{' '}
           <a href="https://www.packomania.com/hints.html" target="_blank" rel="noreferrer">hints</a>.
         </p>
         <div className="upload-panel">
           <label className="upload-drop">
-            <span>{busy ? 'Checking…' : 'Drop .pck / .zip or click to choose'}</span>
+            <span>{busy ? 'Checking…' : 'Drop .txt / .zip or click to choose'}</span>
             <input
               type="file"
-              accept=".pck,.zip,application/zip"
+              accept=".txt,.pck,.zip,application/zip"
               multiple
               disabled={busy || !cciRows}
               onChange={(e) => {
@@ -120,9 +120,9 @@ export default function SubmitPage() {
           </label>
           <p className="hint">
             Sample files:{' '}
-            <a href="/samples/pck/cci8_worse.pck" download>worse</a>,{' '}
-            <a href="/samples/pck/cci8_overlap.pck" download>overlap</a>,{' '}
-            <a href="/samples/pck/cci37_record.pck" download>cci37 (after Manager enables sandbox)</a>.
+            <a href="/samples/pck/cci8_worse.txt" download>worse</a>,{' '}
+            <a href="/samples/pck/cci8_overlap.txt" download>overlap</a>,{' '}
+            <a href="/samples/pck/cci37_record.txt" download>cci37 (after Manager enables sandbox)</a>.
           </p>
         </div>
         {results.length ? (

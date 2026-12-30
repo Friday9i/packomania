@@ -3,7 +3,16 @@
 const OVERLAP_TOL = 1e-11
 const BOUNDARY_TOL = 1e-11
 
-export function parsePckText(text, filename = 'upload.pck') {
+// .txt is the normal extension; .pck is still accepted for older files.
+export function isPackingFile(name) {
+  return /\.(txt|pck)$/i.test(name)
+}
+
+export function parsePckText(text, filename = 'upload.txt') {
+  if (/^n\tradius\tdistance\t/.test(String(text).trimStart())) {
+    return { ok: false, error: 'This is the summary table. Upload a packing file with the coordinates for one N.' }
+  }
+
   const lines = String(text)
     .split(/\r?\n/)
     .map((l) => l.trim())
