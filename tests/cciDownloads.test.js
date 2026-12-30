@@ -14,7 +14,7 @@ const dir = new URL('../public/cci-packings/', import.meta.url)
 const cat = indexCatalogue(JSON.parse(readFileSync(new URL('index.json', dir))))
 const read = (f) => new Uint8Array(readFileSync(new URL(f, dir)))
 const stored = new Map([['id1', '0.021\nTester\n0 0\n']])
-const exported = '0.0210000000000\nTester\n0.0000000000000000 0.0000000000000000\n'
+const exported = formatPacking(stored.get('id1'), 2000)
 const deps = {
   catalogue: async () => cat,
   chunk: async (f) => read(f),
@@ -62,7 +62,10 @@ test('the sandbox row keeps the catalogue packing', async () => {
 })
 
 test('table text mirrors displayed values', () => {
-  const lines = tableToText(seed(), references).trim().split('\n').map((l) => l.split('\t'))
+  const lines = tableToText(seed(), references).trimEnd().split('\n').map((l) => {
+    const c = l.trim().split(/\s+/)
+    return c[11] === 'demo' ? [...c.slice(0, 11), 'demo submission'] : c
+  })
   assert.equal(lines.length, rows.length + 1)
   assert.deepEqual(lines[1], ['1', '1.0000000000000', '—', '1.0000000000', '1.0000000000000', '1', '—', '1', '—', 'C₁', '—', '—'])
   const r = lines.find((l) => l[0] === '2000')
@@ -87,18 +90,26 @@ test('export precision truncates toward zero', () => {
   assert.equal(truncateDecimals(1.5e-7, 8), '0.00000015')
   assert.equal(truncateDecimals('-.5', 2), '-0.50')
   assert.equal(formatMetric('0.020949969819937398'), '0.0209499698199')
-  assert.equal(
-    formatPacking('# c\r\n0.12345678901239\r\nA\r\n-0.12345678901234569,0.5 9\r\n'),
-    '# c\r\n0.1234567890123\r\nA\r\n-0.1234567890123456 0.5000000000000000 9\r\n',
-  )
+  const out = formatPacking('# c\r\n0.12345678901239\r\nA B\r\n-0.12345678901234569,0.5 9\r\n', 1)
+  assert.equal(out.trimEnd().split('\n').at(-1), '   1  -0.1234567890123456   0.5000000000000000  0.1234567890123')
+  const back = parsePckText(out).packing
+  assert.deepEqual([back.radius, back.author, back.points], [0.1234567890123, 'A B', [{ x: -0.1234567890123456, y: 0.5 }]])
+  assert.equal(parsePckText('1 0 0 0.1\n2 0.5 0 0.2').ok, false)
   const path = fileURLToPath(dir)
   const { data, chunk } = formatChunk(path, readIndex(path).chunks[0])
   const text = inflateRawSync(data.subarray(0, chunk.entries[0][3])).toString()
-  assert.equal(text, '1.0000000000000\nunknown\n0.0000000000000000 0.0000000000000000\n')
+  assert.match(text, /coordinates of cci1\n# author: unknown\n[\s\S]* 1\.0000000000000\n$/)
   assert.equal(chunk.entries[0][1], '1.000000000000')
 })
 
 test('table text truncates density', () => {
-  const line = tableToText(seed(), references).split('\n').find((l) => l.startsWith('2000\t'))
-  assert.equal(line.split('\t')[4], '0.8820000000000')
+  const line = tableToText(seed(), references).split('\n').find((l) => l.startsWith('2000 ')) 
+  assert.equal(line.split(/\s+/)[4], '0.8820000000000')
+})
+
+test('table text uses fixed-width columns', () => {
+  const lines = tableToText(seed(), references).trimEnd().split('\n')
+  assert.ok(!lines.some((l) => l.includes('\t')))
+  const at = lines[0].indexOf('author')
+  assert.ok(lines.find((l) => l.startsWith('2000 ')).slice(at).startsWith('Tester'))
 })

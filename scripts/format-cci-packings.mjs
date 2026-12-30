@@ -17,7 +17,7 @@ export function formatChunk(dir, chunk) {
   const entries = chunk.entries.map(([n, radius, author, packedSize]) => {
     const text = inflateRawSync(src.subarray(offset, offset + packedSize)).toString('utf8')
     offset += packedSize
-    const raw = Buffer.from(formatPacking(text))
+    const raw = Buffer.from(formatPacking(text, n))
     const packed = deflateRawSync(raw, { level: 6 })
     parts.push(packed)
     return [n, radius, author, packed.length, raw.length, crc32(raw)]

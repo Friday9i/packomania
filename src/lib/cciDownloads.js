@@ -36,14 +36,21 @@ const METRICS = ['radius', 'distance', 'ratio', 'density', 'contacts', 'loose', 
 
 export function tableToText(rows, references) {
   const cell = (v) => (v == null ? EMPTY : String(v).replace(/[\t\r\n]+/g, ' '))
-  const lines = [['n', ...METRICS, 'symmetry', 'author', 'reference'].join('\t')]
+  const lines = [['n', ...METRICS, 'symmetry', 'author', 'reference']]
   for (const r of rows) {
     const { label, cite } = authorParts(r, references)
     lines.push(
-      [r.n, ...METRICS.map((k) => displayMetric(r, k)), formatSymmetry(r.symmetry), label, cite].map(cell).join('\t'),
+      [r.n, ...METRICS.map((k) => displayMetric(r, k)), formatSymmetry(r.symmetry), label, cite].map(cell),
     )
   }
-  return lines.join('\n') + '\n'
+  // Space-padded columns; numbers right-aligned, labels left-aligned.
+  const widths = lines[0].map((_, i) => lines.reduce((w, l) => Math.max(w, l[i].length), 0))
+  const numeric = METRICS.length + 1
+  return (
+    lines
+      .map((l) => l.map((v, i) => (i < numeric ? v.padStart(widths[i]) : v.padEnd(widths[i]))).join('  ').trimEnd())
+      .join('\n') + '\n'
+  )
 }
 
 async function get(url, init) {
@@ -93,7 +100,7 @@ const isAccepted = (row) => row.overlaySource === 'submission'
 export async function getPacking(row, { loadPacking, catalogue = loadCatalogue, slice = fetchSlice }) {
   if (isAccepted(row)) {
     const text = await loadPacking(row.packingId)
-    return text ? { text: formatPacking(text), source: 'accepted', radius: row.radius } : { missing: true }
+    return text ? { text: formatPacking(text, row.n), source: 'accepted', radius: row.radius } : { missing: true }
   }
   const entry = (await catalogue()).byN.get(row.n)
   if (!entry) return { missing: true }
@@ -122,7 +129,7 @@ export async function getArchive(rows, { loadPacking, catalogue = loadCatalogue,
     const name = packingName(row.n)
     if (isAccepted(row)) {
       const text = await loadPacking(row.packingId)
-      if (text) entries.push(await deflateEntry(name, formatPacking(text)))
+      if (text) entries.push(await deflateEntry(name, formatPacking(text, row.n)))
       else missing.push(row.n)
       continue
     }

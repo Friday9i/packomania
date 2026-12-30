@@ -101,7 +101,7 @@ export default function SubmitPage() {
         <h1>Submit packing (CCI)</h1>
         <p className="lede">
           Equal circles in a circle only for this demo. One <code>.txt</code> file per packing, or a <code>.zip</code> of them. Format: line 1 radius, line 2 author(s), then
-          x y centers (container radius 1 at origin). See{' '}
+          x y centers (container radius 1 at origin). The column layout of downloaded files also works. See{' '}
           <a href="https://www.packomania.com/hints.html" target="_blank" rel="noreferrer">hints</a>.
         </p>
         <div className="upload-panel">

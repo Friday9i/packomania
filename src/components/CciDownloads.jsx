@@ -83,7 +83,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
       <p>
         Downloads cover the full catalogue in the results table
         {accepted.length ? `, including ${accepted.length} accepted submission${accepted.length === 1 ? '' : 's'}` : ', including any accepted submissions'}.
-        Each packing is a <code>cciN.txt</code> file with the radius, the authors and one <code>x y</code> line per circle.
+        Each packing is a <code>cciN.txt</code> file with the authors and one aligned <code>index x y radius</code> line per circle.
       </p>
       <div className="download-grid">
         <form className="download-card" onSubmit={one}>
@@ -102,7 +102,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
         </div>
         <div className="download-card">
           <h3>Table as text</h3>
-          <p>All {rows.length} rows and columns of the results table, tab-separated.</p>
+          <p>All {rows.length} rows and columns of the results table in aligned columns.</p>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={table}>Download table (.txt)</button>
         </div>
       </div>

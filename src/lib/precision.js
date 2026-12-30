@@ -26,19 +26,28 @@ export function truncateDecimals(value, places) {
 export const formatMetric = (v) => truncateDecimals(v, METRIC_DECIMALS)
 export const formatCoord = (v) => truncateDecimals(v, COORD_DECIMALS)
 
-// Packing layout: radius, author line, then "x y [extra...]" per circle.
-export function formatPacking(text) {
-  let seen = 0
-  return text
-    .split(/(\r?\n)/)
-    .map((line) => {
-      const t = line.trim()
-      if (!t || t.startsWith('#')) return line
-      seen++
-      if (seen === 1) return formatMetric(t)
-      if (seen === 2) return line
-      const [x, y, ...rest] = t.split(/[\s,]+/).filter(Boolean)
-      return [formatCoord(x), formatCoord(y), ...rest].join(' ')
-    })
-    .join('')
+// Reads the stored layout (radius, author, "x y") and writes aligned
+// "index x y radius" columns. parsePckText reads this layout back.
+export function formatPacking(text, n) {
+  const [radiusLine, author, ...coords] = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+  const radius = formatMetric(radiusLine).padStart(15)
+  const iw = Math.max(4, String(coords.length).length)
+  const row = (i, x, y, r) => `${String(i).padStart(iw)}  ${x.padStart(19)}  ${y.padStart(19)}  ${r.padStart(15)}`
+  const head = row('#', 'x-coord', 'y-coord', 'radius')
+  const lines = [
+    '#',
+    `# coordinates of cci${n ?? coords.length}`,
+    `# author: ${author}`,
+    '#',
+    `#${head.slice(1)}`,
+    `# ${'-'.repeat(head.length - 2)}`,
+  ]
+  coords.forEach((l, i) => {
+    const [x, y] = l.split(/[\s,]+/).filter(Boolean)
+    lines.push(row(i + 1, formatCoord(x), formatCoord(y), radius))
+  })
+  return lines.join('\n') + '\n'
 }

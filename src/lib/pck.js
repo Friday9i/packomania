@@ -9,7 +9,7 @@ export function isPackingFile(name) {
 }
 
 export function parsePckText(text, filename = 'upload.txt') {
-  if (/^n\tradius\tdistance\t/.test(String(text).trimStart())) {
+  if (/^n\s+radius\s+distance\s/.test(String(text).trimStart())) {
     return { ok: false, error: 'This is the summary table. Upload a packing file with the coordinates for one N.' }
   }
 
@@ -17,6 +17,8 @@ export function parsePckText(text, filename = 'upload.txt') {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.length > 0 && !l.startsWith('#'))
+
+  if (lines.length && isColumnRow(lines[0])) return parseColumns(String(text), lines, filename)
 
   if (lines.length < 3) {
     return { ok: false, error: 'File too short: need radius, author, and coordinates.' }
@@ -50,6 +52,34 @@ export function parsePckText(text, filename = 'upload.txt') {
   return {
     ok: true,
     packing: { radius, author, points, n: points.length, filename, nFromName },
+  }
+}
+
+// Column layout written by the downloads: "index x y radius".
+function isColumnRow(line) {
+  const p = line.split(/\s+/)
+  return p.length === 4 && p[0] === '1'
+}
+
+function parseColumns(text, lines, filename) {
+  const author = text.match(/^\s*#\s*author:\s*(.+?)\s*$/im)?.[1] || 'unknown'
+  const radius = Number(lines[0].split(/\s+/)[3])
+  if (!Number.isFinite(radius) || radius <= 0 || radius > 1) {
+    return { ok: false, error: `Invalid radius in the last column: “${lines[0]}”.` }
+  }
+  const points = []
+  for (let i = 0; i < lines.length; i++) {
+    const p = lines[i].split(/\s+/)
+    const [x, y, r] = p.slice(1).map(Number)
+    if (p.length !== 4 || p[0] !== String(i + 1) || ![x, y, r].every(Number.isFinite)) {
+      return { ok: false, error: `Bad coordinate row ${i + 1}: “${lines[i]}”. Expected index x y radius.` }
+    }
+    if (r !== radius) return { ok: false, error: `Row ${i + 1} has a different radius. All circles must be equal.` }
+    points.push({ x, y })
+  }
+  return {
+    ok: true,
+    packing: { radius, author, points, n: points.length, filename, nFromName: guessNFromFilename(filename) },
   }
 }
 
