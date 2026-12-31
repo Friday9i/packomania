@@ -1,3 +1,4 @@
+import { distBestByN } from '../data/distBestSnapshot.js'
 import { formatMetric, formatPacking } from './precision.js'
 import { buildSevenZip, crc32, deflateEntry, inflateRaw } from './sevenZip.js'
 
@@ -26,13 +27,31 @@ export function displayDistance(row) {
   return formatMetric(row.distance)
 }
 
+export function displayDistBest(n, index) {
+  const pair = distBestByN[n]
+  return pair ? formatMetric(pair[index]) : null
+}
+
 function displayMetric(row, key) {
   if (key === 'radius' || key === 'density') return formatMetric(row[key])
   if (key === 'distance') return displayDistance(row)
+  if (key === 'dist-best_261215') return displayDistBest(row.n, 0)
+  if (key === 'dist-best_261231') return displayDistBest(row.n, 1)
   return row[key]
 }
 
-const METRICS = ['radius', 'distance', 'ratio', 'density', 'contacts', 'loose', 'boundary', 'core']
+const METRICS = [
+  'radius',
+  'distance',
+  'dist-best_261215',
+  'dist-best_261231',
+  'ratio',
+  'density',
+  'contacts',
+  'loose',
+  'boundary',
+  'core',
+]
 
 export function tableToText(rows, references) {
   const cell = (v) => (v == null ? EMPTY : String(v).replace(/[\t\r\n]+/g, ' '))

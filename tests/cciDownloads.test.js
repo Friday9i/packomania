@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 import { applyAcceptedRecord, enableBeatableSandbox, mergeRowsWithOverlay } from '../src/data/recordsStore.js'
-import { getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
+import { displayDistBest, getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
 import { formatChunk, readIndex } from '../scripts/format-cci-packings.mjs'
 import { formatMetric, formatPacking, truncateDecimals } from '../src/lib/precision.js'
 import { fileURLToPath } from 'node:url'
@@ -64,13 +64,18 @@ test('the sandbox row keeps the catalogue packing', async () => {
 test('table text mirrors displayed values', () => {
   const lines = tableToText(seed(), references).trimEnd().split('\n').map((l) => {
     const c = l.trim().split(/\s+/)
-    return c[11] === 'demo' ? [...c.slice(0, 11), 'demo submission'] : c
+    return c[13] === 'demo' ? [...c.slice(0, 13), 'demo submission'] : c
   })
   assert.equal(lines.length, rows.length + 1)
-  assert.deepEqual(lines[1], ['1', '1.0000000000000', '—', '1.0000000000', '1.0000000000000', '1', '—', '1', '—', 'C₁', '—', '—'])
+  assert.deepEqual(lines[0].slice(0, 6), ['n', 'radius', 'distance', 'dist-best_261215', 'dist-best_261231', 'ratio'])
+  assert.deepEqual(lines[1], ['1', '1.0000000000000', '—', '—', '—', '1.0000000000', '1.0000000000000', '1', '—', '1', '—', 'C₁', '—', '—'])
+  const n2 = lines.find((l) => l[0] === '2')
+  assert.deepEqual(n2.slice(3, 5), ['2.0000000000000', '2.0000000000000'])
+  const n140 = lines.find((l) => l[0] === '140')
+  assert.deepEqual(n140.slice(3, 5), ['0.1658405388532', '0.1658405388532'])
   const r = lines.find((l) => l[0] === '2000')
-  assert.deepEqual(r.slice(2, 4), [formatMetric((2 * 0.021) / (1 - 0.021)), (1 / 0.021).toFixed(10)])
-  assert.deepEqual(r.slice(5), ['NA', 'NA', 'NA', 'NA', 'NA', 'Tester', 'demo submission'])
+  assert.deepEqual(r.slice(2, 6), [formatMetric((2 * 0.021) / (1 - 0.021)), displayDistBest(2000, 0), displayDistBest(2000, 1), (1 / 0.021).toFixed(10)])
+  assert.deepEqual(r.slice(7), ['NA', 'NA', 'NA', 'NA', 'NA', 'Tester', 'demo submission'])
 })
 
 test('packings use .txt and uploads still accept .pck', async () => {
@@ -104,7 +109,7 @@ test('export precision truncates toward zero', () => {
 
 test('table text truncates density', () => {
   const line = tableToText(seed(), references).split('\n').find((l) => l.startsWith('2000 ')) 
-  assert.equal(line.split(/\s+/)[4], '0.8820000000000')
+  assert.equal(line.split(/\s+/)[6], '0.8820000000000')
 })
 
 test('table text uses fixed-width columns', () => {
@@ -112,4 +117,15 @@ test('table text uses fixed-width columns', () => {
   assert.ok(!lines.some((l) => l.includes('\t')))
   const at = lines[0].indexOf('author')
   assert.ok(lines.find((l) => l.startsWith('2000 ')).slice(at).startsWith('Tester'))
+})
+
+test('snapshot distances truncate toward zero and leave unmatched N empty', () => {
+  assert.equal(displayDistBest(1, 0), null)
+  assert.equal(displayDistBest(1, 1), null)
+  assert.equal(displayDistBest(2, 0), '2.0000000000000')
+  assert.equal(displayDistBest(6, 1), '1.0000000000000')
+  assert.equal(displayDistBest(140, 0), '0.1658405388532')
+  assert.equal(displayDistBest(140, 1), '0.1658405388532')
+  assert.equal(displayDistBest(218, 0), '0.1320170970198')
+  assert.equal(displayDistBest(218, 1), '0.1320170970199')
 })

@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
-import { displayDistance, formatSymmetry } from '../lib/cciDownloads.js'
+import { displayDistance, displayDistBest, formatSymmetry } from '../lib/cciDownloads.js'
 import { formatMetric } from '../lib/precision.js'
 import { groupOverview } from '../lib/overviewRanges.js'
 import './CciPage.css'
@@ -250,7 +250,7 @@ export default function CciPage() {
             <table className="results-table">
               <thead>
                 <tr>
-                  <th>N</th><th>radius</th><th>distance</th><th>ratio</th><th>density</th>
+                  <th>N</th><th>radius</th><th>distance</th><th>dist-best_261215</th><th>dist-best_261231</th><th>ratio</th><th>density</th>
                   <th>contacts</th><th>loose</th><th>boundary</th><th>core</th>
                   <th>symmetry</th><th>Author / reference</th>
                 </tr>
@@ -268,6 +268,8 @@ export default function CciPage() {
                     </td>
                     <td className={r.proven ? 'is-proven' : undefined}>{formatMetric(r.radius) ?? '—'}</td>
                     <td>{displayDistance(r) ?? '—'}</td>
+                    <td>{displayDistBest(r.n, 0) ?? '—'}</td>
+                    <td>{displayDistBest(r.n, 1) ?? '—'}</td>
                     <td className={r.cantrellViolated ? 'is-cantrell' : undefined}>{r.ratio ?? '—'}</td>
                     <td>{formatMetric(r.density) ?? '—'}</td>
                     <td>{r.contacts ?? '—'}</td>
@@ -281,7 +283,7 @@ export default function CciPage() {
                   </tr>
                 ))}
                 {!pageRows.length ? (
-                  <tr><td colSpan={12} className="empty">No rows match the current filters.</td></tr>
+                  <tr><td colSpan={14} className="empty">No rows match the current filters.</td></tr>
                 ) : null}
               </tbody>
             </table>
