@@ -1,7 +1,8 @@
 // Groups the catalogue into labeled N ranges of about 500. Button labels keep
 // the 1–500, 500–1000, … bounds through 5000. The rows shown for a label use
 // a wider overlapping span: 1–500 shows N=2–505, 500–1000 shows N=495–1005,
-// and later labels continue that pattern. The last span stops at 5000.
+// and later labels continue that pattern. The last labeled range continues
+// through the final Results N.
 // Source galleries cover 12 values each, so a range links to the gallery
 // holding its labeled start, or to the first catalogue picture in that label
 // where the source has no gallery.
@@ -11,7 +12,7 @@ export function groupOverview(rows, galleries, size = 500) {
   const minN = Math.min(...ns)
   const maxN = Math.max(...ns)
   const firstFrom = Math.floor((minN - 1) / size) * size + 1
-  const lastTo = Math.floor((maxN - 1) / size) * size + size
+  const lastTo = Math.min(Math.floor((maxN - 1) / size) * size + size, 5000)
   const groups = []
 
   for (let index = 0; ; index += 1) {
@@ -24,7 +25,7 @@ export function groupOverview(rows, galleries, size = 500) {
       from,
       to,
       rowFrom: index === 0 ? from + 1 : from - 5,
-      rowTo: Math.min(to + 5, maxN),
+      rowTo: to >= lastTo ? maxN : Math.min(to + 5, maxN),
       label: `${from}–${to}`,
       href: gallery ? gallery.href : pictured?.picture ?? null,
       target: gallery

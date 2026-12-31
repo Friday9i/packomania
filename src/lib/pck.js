@@ -9,7 +9,7 @@ export function isPackingFile(name) {
 }
 
 export function parsePckText(text, filename = 'upload.txt') {
-  if (/^n\s+radius\s+distance\s/.test(String(text).trimStart())) {
+  if (/^n\s+radius\s+(distance|dist-Packo-261130)\s/.test(String(text).trimStart())) {
     return { ok: false, error: 'This is the summary table. Upload a packing file with the coordinates for one N.' }
   }
 

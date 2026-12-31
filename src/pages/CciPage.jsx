@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
-import { displayDistance, displayDistBest, displayedDistanceTriple, firstBestDistanceIndex, formatSymmetry } from '../lib/cciDownloads.js'
+import { displayedDistanceTriple, firstBestDistanceIndex, formatSymmetry } from '../lib/cciDownloads.js'
 import { fillResultsRows } from '../lib/cciResultsRows.js'
 import { formatMetric } from '../lib/precision.js'
 import { groupOverview, rangeForN } from '../lib/overviewRanges.js'
@@ -221,7 +221,7 @@ export default function CciPage() {
             <form className="field jump-form" onSubmit={onJump}>
               <span>Jump to N</span>
               <div className="jump-row">
-                <input value={jump} onChange={(e) => setJump(e.target.value)} placeholder="1–5000" inputMode="numeric" />
+                <input value={jump} onChange={(e) => setJump(e.target.value)} placeholder="1–5023" inputMode="numeric" />
                 <button type="submit" className="btn btn-primary">Go</button>
               </div>
             </form>
@@ -244,7 +244,7 @@ export default function CciPage() {
             <table className="results-table">
               <thead>
                 <tr>
-                  <th>N</th><th>radius</th><th>distance</th><th>dist-best_261215</th><th>dist-best_261231</th><th>ratio</th><th>density</th>
+                  <th>N</th><th>radius</th><th>dist-Packo-261130</th><th>dist-best_261215</th><th>dist-best_261231</th><th>ratio</th><th>density</th>
                   <th>contacts</th><th>loose</th><th>boundary</th><th>core</th>
                   <th>symmetry</th><th>Author / reference</th>
                 </tr>

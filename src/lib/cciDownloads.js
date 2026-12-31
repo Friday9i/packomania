@@ -1,4 +1,5 @@
 import { distBestByN } from '../data/distBestSnapshot.js'
+import { distPackoByN } from '../data/packoDistances.js'
 import { formatMetric, formatPacking } from './precision.js'
 import { buildSevenZip, crc32, deflateEntry, inflateRaw } from './sevenZip.js'
 
@@ -32,6 +33,11 @@ export function displayDistBest(n, index) {
   return pair ? formatMetric(pair[index]) : null
 }
 
+export function displayDistPacko(n) {
+  const value = distPackoByN[n]
+  return value == null ? null : formatMetric(value)
+}
+
 const DISPLAYED_DISTANCE = /^\d+\.\d{13}$/
 
 function compareDisplayedDistance(a, b) {
@@ -44,7 +50,7 @@ function compareDisplayedDistance(a, b) {
 }
 
 // Best is the largest displayed value. Ties keep the first column:
-// distance, then dist-best_261215, then dist-best_261231.
+// dist-Packo-261130, then dist-best_261215, then dist-best_261231.
 export function firstBestDistanceIndex(values) {
   let best = -1
   for (let i = 0; i < values.length; i += 1) {
@@ -56,7 +62,7 @@ export function firstBestDistanceIndex(values) {
 
 export function displayedDistanceTriple(row) {
   return [
-    displayDistance(row) ?? '—',
+    displayDistPacko(row.n) ?? 'NA',
     displayDistBest(row.n, 0) ?? '—',
     displayDistBest(row.n, 1) ?? '—',
   ]
@@ -64,7 +70,7 @@ export function displayedDistanceTriple(row) {
 
 function displayMetric(row, key) {
   if (key === 'radius' || key === 'density') return formatMetric(row[key])
-  if (key === 'distance') return displayDistance(row)
+  if (key === 'distance' || key === 'dist-Packo-261130') return displayDistPacko(row.n) ?? 'NA'
   if (key === 'dist-best_261215') return displayDistBest(row.n, 0)
   if (key === 'dist-best_261231') return displayDistBest(row.n, 1)
   return row[key]
@@ -72,7 +78,7 @@ function displayMetric(row, key) {
 
 const METRICS = [
   'radius',
-  'distance',
+  'dist-Packo-261130',
   'dist-best_261215',
   'dist-best_261231',
   'ratio',

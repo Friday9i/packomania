@@ -1,6 +1,6 @@
-// Results lists every integer N through 5000. Catalogue rows stay as they
+// Results lists every integer N through 5023. Catalogue rows stay as they
 // are. A missing N keeps only its number; the other catalogue fields are NA.
-export const RESULTS_MAX_N = 5000
+export const RESULTS_MAX_N = 5023
 export const NA = 'NA'
 
 export function gapResultRow(n) {
