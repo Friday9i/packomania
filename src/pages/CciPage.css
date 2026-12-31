@@ -63,7 +63,11 @@
 .results-table th, .results-table td { padding: 0.38rem 0.32rem; border-bottom: 1px solid rgba(18,32,41,0.08); white-space: nowrap; text-align: right; font-family: var(--font-body); font-size: 0.8rem; }
 .results-table th { position: sticky; top: 0; z-index: 2; background: #e8eef1; color: var(--ink-soft); font-weight: 700; text-align: center; }
 .results-table .col-sym { text-align: center; }
-.results-table .col-author { text-align: left; white-space: normal; width: 22rem; min-width: 22rem; padding-right: 0.7rem; font-weight: 400; background: transparent; overflow: visible; }
+.results-table .col-author { text-align: left; white-space: normal; font-weight: 400; background: transparent; overflow: visible; }
+.results-table th:nth-child(13),
+.results-table td.col-author:nth-child(13) { width: 232px; min-width: 232px; max-width: 232px; }
+.results-table th:nth-child(14),
+.results-table td.col-author:nth-child(14) { width: 208px; min-width: 208px; max-width: 208px; padding-right: 0.45rem; }
 .results-table .col-author .author-cell { display: inline; max-width: none; font-weight: 400; font-family: inherit; font-size: inherit; }
 .results-table .col-author .author-cell__name,
 .results-table .col-author .author-cell__cite { font-weight: 400; font-family: inherit; font-size: inherit; color: inherit; line-height: inherit; }
