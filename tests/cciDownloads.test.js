@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 import { applyAcceptedRecord, enableBeatableSandbox, mergeRowsWithOverlay } from '../src/data/recordsStore.js'
-import { displayDistBest, getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
+import { displayDistBest, displayedDistanceTriple, firstBestDistanceIndex, getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
 import { formatChunk, readIndex } from '../scripts/format-cci-packings.mjs'
 import { formatMetric, formatPacking, truncateDecimals } from '../src/lib/precision.js'
 import { fileURLToPath } from 'node:url'
@@ -117,6 +117,17 @@ test('table text uses fixed-width columns', () => {
   assert.ok(!lines.some((l) => l.includes('\t')))
   const at = lines[0].indexOf('author')
   assert.ok(lines.find((l) => l.startsWith('2000 ')).slice(at).startsWith('Tester'))
+})
+
+test('the first displayed best distance is bolded, including ties', () => {
+  assert.equal(firstBestDistanceIndex(['0.1320170970200', '0.1320170970198', '0.1320170970199']), 0)
+  assert.equal(firstBestDistanceIndex(['2.0000000000000', '2.0000000000000', '2.0000000000000']), 0)
+  assert.equal(firstBestDistanceIndex(['NA', '0.0326923484266', '0.0326923484266']), 1)
+  assert.equal(firstBestDistanceIndex(['NA', '0.0374254242709', '0.0374375720028']), 2)
+  assert.equal(firstBestDistanceIndex(['—', '—', '—']), -1)
+  const n218 = rows.find((r) => r.n === 218)
+  assert.deepEqual(displayedDistanceTriple(n218), ['0.1320170970200', '0.1320170970198', '0.1320170970199'])
+  assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n218)), 0)
 })
 
 test('snapshot distances truncate toward zero and leave unmatched N empty', () => {

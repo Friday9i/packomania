@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
-import { displayDistance, displayDistBest, formatSymmetry } from '../lib/cciDownloads.js'
+import { displayDistance, displayDistBest, displayedDistanceTriple, firstBestDistanceIndex, formatSymmetry } from '../lib/cciDownloads.js'
 import { fillResultsRows } from '../lib/cciResultsRows.js'
 import { formatMetric } from '../lib/precision.js'
 import { groupOverview, rangeForN } from '../lib/overviewRanges.js'
@@ -250,7 +250,10 @@ export default function CciPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((r) => (
+                {filtered.map((r) => {
+                  const distances = displayedDistanceTriple(r)
+                  const bestDistance = firstBestDistanceIndex(distances)
+                  return (
                   <tr
                     key={r.n}
                     ref={highlightN === r.n ? highlightRef : null}
@@ -261,9 +264,9 @@ export default function CciPage() {
                       {r.picture ? <a href={r.picture} target="_blank" rel="noreferrer">{r.n}</a> : r.n}
                     </td>
                     <td className={r.proven ? 'is-proven' : undefined}>{formatMetric(r.radius) ?? '—'}</td>
-                    <td>{displayDistance(r) ?? '—'}</td>
-                    <td>{displayDistBest(r.n, 0) ?? '—'}</td>
-                    <td>{displayDistBest(r.n, 1) ?? '—'}</td>
+                    <td className={bestDistance === 0 ? 'is-best-distance' : undefined}>{distances[0]}</td>
+                    <td className={bestDistance === 1 ? 'is-best-distance' : undefined}>{distances[1]}</td>
+                    <td className={bestDistance === 2 ? 'is-best-distance' : undefined}>{distances[2]}</td>
                     <td className={r.cantrellViolated ? 'is-cantrell' : undefined}>{r.ratio ?? '—'}</td>
                     <td>{formatMetric(r.density) ?? '—'}</td>
                     <td>{r.contacts ?? '—'}</td>
@@ -275,7 +278,8 @@ export default function CciPage() {
                       <AuthorCell authors={r.authors} reference={r.reference} refIds={r.refIds} references={references} />
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
                 {!filtered.length ? (
                   <tr><td colSpan={14} className="empty">No rows match the current filters.</td></tr>
                 ) : null}

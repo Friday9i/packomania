@@ -32,6 +32,36 @@ export function displayDistBest(n, index) {
   return pair ? formatMetric(pair[index]) : null
 }
 
+const DISPLAYED_DISTANCE = /^\d+\.\d{13}$/
+
+function compareDisplayedDistance(a, b) {
+  const [ai, af] = a.split('.')
+  const [bi, bf] = b.split('.')
+  if (ai.length !== bi.length) return ai.length - bi.length
+  if (ai !== bi) return ai < bi ? -1 : 1
+  if (af !== bf) return af < bf ? -1 : 1
+  return 0
+}
+
+// Best is the largest displayed value. Ties keep the first column:
+// distance, then dist-best_261215, then dist-best_261231.
+export function firstBestDistanceIndex(values) {
+  let best = -1
+  for (let i = 0; i < values.length; i += 1) {
+    if (!DISPLAYED_DISTANCE.test(values[i] ?? '')) continue
+    if (best < 0 || compareDisplayedDistance(values[i], values[best]) > 0) best = i
+  }
+  return best
+}
+
+export function displayedDistanceTriple(row) {
+  return [
+    displayDistance(row) ?? '—',
+    displayDistBest(row.n, 0) ?? '—',
+    displayDistBest(row.n, 1) ?? '—',
+  ]
+}
+
 function displayMetric(row, key) {
   if (key === 'radius' || key === 'density') return formatMetric(row[key])
   if (key === 'distance') return displayDistance(row)
