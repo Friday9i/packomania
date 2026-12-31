@@ -5,7 +5,7 @@ import { getArchive, getPacking, loadCatalogue, packingName, saveFile, tableToTe
 
 const TEXT = 'text/plain;charset=utf-8'
 
-export default function CciDownloads({ rows, references, tableDate }) {
+export default function CciDownloads({ rows, references }) {
   const [value, setValue] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState(null)
@@ -115,9 +115,10 @@ export default function CciDownloads({ rows, references, tableDate }) {
       ) : null}
       {newer ? (
         <p className="hint">
-          Catalogue coordinates come from the {catalogue.sourceDate} source release. For {newer} values of N that
-          release has a different packing from the {tableDate} table, and the packing file keeps the
-          radius and authors that belong to its coordinates.
+          Packing coordinates come from the {catalogue.sourceDate} source release. For {newer} values of N that
+          release has a different packing from the Results radius, and the packing file keeps the
+          radius and authors that belong to its coordinates. Radius and author fields in the Results table
+          were not refreshed with the 2026-12-31 distances.
         </p>
       ) : null}
     </>

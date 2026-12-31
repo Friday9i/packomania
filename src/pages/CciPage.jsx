@@ -161,7 +161,7 @@ export default function CciPage() {
       <main className="cci-main">
         <section id="download" className="cci-block">
           <h2>Download</h2>
-          <CciDownloads rows={rows} references={references} tableDate={cci.lastUpdate} />
+          <CciDownloads rows={rows} references={references} />
         </section>
 
         <section id="results" className="cci-block">
