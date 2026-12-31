@@ -170,35 +170,39 @@ export default function CciPage() {
             One configuration per N is shown. <strong>Proven</strong> optima use a bold radius.
             Orange ratio cells mark violations of Cantrell’s conjectured upper bound.
           </p>
-          <table className="range-table">
-            <thead>
-              <tr><th>Results</th><th>Gallery</th></tr>
-            </thead>
-            <tbody>
-              {cci.ranges.map((r) => (
-                <tr key={r.label} className={rangeFilter?.label === r.label ? 'is-active' : undefined}>
-                  <td>
-                    <button
-                      type="button"
-                      className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
-                      aria-pressed={rangeFilter?.label === r.label}
-                      onClick={() => {
-                        setHighlightN(null)
-                        setRangeFilter((prev) =>
-                          prev?.label === r.label ? null : { rowFrom: r.rowFrom, rowTo: r.rowTo, label: r.label },
-                        )
-                      }}
-                    >
-                      {r.label}
-                    </button>
-                  </td>
-                  <td>
-                    <Link to={`/cci/gallery/${r.from}`}>Gallery</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="range-columns">
+            {[cci.ranges.slice(0, 5), cci.ranges.slice(5)].map((column, columnIndex) => (
+              <table key={columnIndex} className="range-table">
+                <thead>
+                  <tr><th>Results</th><th>Gallery</th></tr>
+                </thead>
+                <tbody>
+                  {column.map((r) => (
+                    <tr key={r.label} className={rangeFilter?.label === r.label ? 'is-active' : undefined}>
+                      <td>
+                        <button
+                          type="button"
+                          className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
+                          aria-pressed={rangeFilter?.label === r.label}
+                          onClick={() => {
+                            setHighlightN(null)
+                            setRangeFilter((prev) =>
+                              prev?.label === r.label ? null : { rowFrom: r.rowFrom, rowTo: r.rowTo, label: r.label },
+                            )
+                          }}
+                        >
+                          {r.label}
+                        </button>
+                      </td>
+                      <td>
+                        <Link to={`/cci/gallery/${r.from}`}>Gallery</Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </div>
           <p className="hint">
             {rangeFilter ? (
               <>
