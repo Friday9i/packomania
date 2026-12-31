@@ -285,9 +285,8 @@ export default function CciPage() {
                     key={r.n}
                     ref={highlightN === r.n ? highlightRef : null}
                     className={highlightN === r.n ? 'is-highlight' : undefined}
-                    style={r.nBg ? { '--n-bg': r.nBg } : undefined}
                   >
-                    <td className="col-n" data-has-bg={r.nBg ? '1' : undefined}>
+                    <td className="col-n">
                       {r.picture ? <a href={r.picture} target="_blank" rel="noreferrer">{r.n}</a> : r.n}
                     </td>
                     <td className={r.proven ? 'is-proven' : undefined}>{formatMetric(r.radius) ?? '—'}</td>
