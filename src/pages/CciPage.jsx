@@ -40,7 +40,7 @@ export default function CciPage() {
 
   const filtered = useMemo(() => {
     let list = rows
-    if (rangeFilter) list = list.filter((r) => r.n >= rangeFilter.from && r.n <= rangeFilter.to)
+    if (rangeFilter) list = list.filter((r) => r.n >= rangeFilter.rowFrom && r.n <= rangeFilter.rowTo)
     if (provenOnly) list = list.filter((r) => r.proven)
     if (cantrellOnly) list = list.filter((r) => r.cantrellViolated)
     const q = query.trim()
@@ -157,7 +157,7 @@ export default function CciPage() {
                   aria-pressed={rangeFilter?.label === r.label}
                   onClick={() => {
                     setRangeFilter((prev) =>
-                      prev?.label === r.label ? null : { from: r.from, to: r.to, label: r.label },
+                      prev?.label === r.label ? null : { rowFrom: r.rowFrom, rowTo: r.rowTo, label: r.label },
                     )
                     document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })
                   }}

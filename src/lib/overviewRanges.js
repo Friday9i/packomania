@@ -1,8 +1,9 @@
-// Groups the catalogue into N ranges of about 500. Consecutive groups share
-// their boundary N, so a transition value such as 1000 appears in both
-// 500–1000 and 1000–1500. Source galleries cover 12 values each, so a range
-// links to the gallery holding its first N, or to that N's own picture page
-// where the source has no gallery.
+// Groups the catalogue into labeled N ranges of about 500. Button labels keep
+// the 1–500, 500–1000, … bounds. The rows shown for a label use a wider
+// overlapping span: 1–500 shows N=2–505, 500–1000 shows N=495–1005, and
+// later labels continue that pattern. Source galleries cover 12 values each,
+// so a range links to the gallery holding its labeled start, or to that N's
+// own picture page where the source has no gallery.
 export function groupOverview(rows, galleries, size = 500) {
   if (!rows.length) return []
   const ns = rows.map((row) => row.n)
@@ -21,6 +22,8 @@ export function groupOverview(rows, galleries, size = 500) {
       groups.push({
         from,
         to,
+        rowFrom: index === 0 ? from + 1 : from - 5,
+        rowTo: to + 5,
         label: `${from}–${to}`,
         href: gallery ? gallery.href : row.picture,
         target: gallery ? `Gallery ${gallery.from}–${gallery.to}` : `Picture N = ${row.n}`,
@@ -31,9 +34,15 @@ export function groupOverview(rows, galleries, size = 500) {
   return groups
 }
 
-// Jump and search land on a boundary N by choosing the first group that
-// contains it, unless the current group already does.
+function rangeContains(range, n) {
+  const from = range.rowFrom ?? range.from
+  const to = range.rowTo ?? range.to
+  return n >= from && n <= to
+}
+
+// Jump to N stays in the current range when that range already contains N;
+// otherwise it opens the first range that contains it.
 export function rangeForN(ranges, n, current = null) {
-  if (current && n >= current.from && n <= current.to) return current
-  return ranges.find((range) => n >= range.from && n <= range.to) ?? null
+  if (current && rangeContains(current, n)) return current
+  return ranges.find((range) => rangeContains(range, n)) ?? null
 }

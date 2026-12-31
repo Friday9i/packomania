@@ -5,7 +5,7 @@ import { groupOverview, rangeForN } from '../src/lib/overviewRanges.js'
 
 const { rows, overview } = JSON.parse(readFileSync(new URL('../src/data/cci.json', import.meta.url)))
 
-test('overview ranges of 500 cover every row and link to a source page', () => {
+test('overview range labels stay on the 500-wide bounds and link to a source page', () => {
   const g = groupOverview(rows, overview)
   assert.deepEqual(g.map((r) => r.href.split('/').pop()),
     ['d1.html', 'd42.html', 'd84.html', 'd125.html', 'd167.html', 'd209.html', 'cci3000.html', 'cci3505.html'])
@@ -21,26 +21,38 @@ test('overview ranges of 500 cover every row and link to a source page', () => {
   ])
   assert.equal(g[0].from, 1)
   assert.equal(g.at(-1).to, 4000)
-  assert.ok(rows.every((row) => g.some((r) => row.n >= r.from && row.n <= r.to)))
 })
 
-test('consecutive ranges share one boundary N and an interior range has 501 rows', () => {
+test('each labeled range shows the overlapping row span, starting at N=2', () => {
   const g = groupOverview(rows, overview)
-  for (let i = 0; i < g.length - 1; i += 1) {
-    assert.equal(g[i].to, g[i + 1].from)
-  }
-  const first = rows.filter((row) => row.n >= g[0].from && row.n <= g[0].to)
-  const interior = rows.filter((row) => row.n >= 500 && row.n <= 1000)
-  const next = rows.filter((row) => row.n >= 1000 && row.n <= 1500)
-  const last = rows.filter((row) => row.n >= g.at(-1).from && row.n <= g.at(-1).to)
-  assert.equal(first[0].n, 1)
-  assert.equal(first.at(-1).n, 500)
-  assert.equal(first.length, 500)
-  assert.equal(interior.length, 501)
-  assert.equal(interior[0].n, 500)
-  assert.equal(interior.at(-1).n, 1000)
-  assert.equal(next[0].n, 1000)
-  assert.equal(last.at(-1).n, 3877)
-  assert.equal(rangeForN(g, 1000).label, '500–1000')
-  assert.equal(rangeForN(g, 1000, g[2]).label, '1000–1500')
+  assert.deepEqual(g.map((r) => [r.rowFrom, r.rowTo]), [
+    [2, 505],
+    [495, 1005],
+    [995, 1505],
+    [1495, 2005],
+    [1995, 2505],
+    [2495, 3005],
+    [2995, 3505],
+    [3495, 4005],
+  ])
+  const span = (range) => rows.filter((row) => row.n >= range.rowFrom && row.n <= range.rowTo)
+  const first = span(g[0])
+  const second = span(g[1])
+  const third = span(g[2])
+  assert.equal(first[0].n, 2)
+  assert.equal(first.at(-1).n, 505)
+  assert.equal(first.length, 504)
+  assert.equal(first.some((row) => row.n === 1), false)
+  assert.equal(second[0].n, 495)
+  assert.equal(second.at(-1).n, 1005)
+  assert.equal(second.length, 511)
+  assert.ok(first.some((row) => row.n === 495) && second.some((row) => row.n === 495))
+  assert.ok(first.some((row) => row.n === 505) && second.some((row) => row.n === 505))
+  assert.equal(third[0].n, 995)
+  assert.ok(second.some((row) => row.n === 1005) && third.some((row) => row.n === 1005))
+  assert.equal(span(g.at(-1)).at(-1).n, 3877)
+  assert.deepEqual(rows.filter((row) => !g.some((range) => row.n >= range.rowFrom && row.n <= range.rowTo)).map((row) => row.n), [1])
+  assert.equal(rangeForN(g, 500).label, '1–500')
+  assert.equal(rangeForN(g, 500, g[1]).label, '500–1000')
+  assert.equal(rangeForN(g, 1), null)
 })
