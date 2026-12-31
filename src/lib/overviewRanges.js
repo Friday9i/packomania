@@ -26,7 +26,7 @@ export function groupOverview(rows, galleries, size = 500) {
       to,
       rowFrom: index === 0 ? from + 1 : from - 5,
       rowTo: to >= lastTo ? maxN : Math.min(to + 5, maxN),
-      label: `${from}–${to}`,
+      label: `${from}–${to >= lastTo ? maxN : to}`,
       href: gallery ? gallery.href : pictured?.picture ?? null,
       target: gallery
         ? `Gallery ${gallery.from}–${gallery.to}`
@@ -50,4 +50,30 @@ function rangeContains(range, n) {
 export function rangeForN(ranges, n, current = null) {
   if (current && rangeContains(current, n)) return current
   return ranges.find((range) => rangeContains(range, n)) ?? null
+}
+
+// Packo gallery groups that overlap the rows shown for a range. N values
+// outside those 12-wide galleries keep their catalogue picture page, if any.
+export function galleryGroupsForRange(range, galleries, rows) {
+  const from = range.rowFrom
+  const to = range.rowTo
+  const groups = galleries
+    .filter((gallery) => gallery.to >= from && gallery.from <= to)
+    .map((gallery) => ({
+      key: gallery.href,
+      label: gallery.label,
+      href: gallery.href,
+      kind: 'gallery',
+    }))
+  const covered = (n) => galleries.some((gallery) => n >= gallery.from && n <= gallery.to)
+  for (const row of rows) {
+    if (row.n < from || row.n > to || covered(row.n) || !row.picture) continue
+    groups.push({
+      key: row.picture,
+      label: `N = ${row.n}`,
+      href: row.picture,
+      kind: 'picture',
+    })
+  }
+  return groups
 }

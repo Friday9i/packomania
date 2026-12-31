@@ -97,7 +97,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
         </form>
         <div className="download-card">
           <h3>All packings</h3>
-          <p>One <code>cciN.txt</code> file per N in a single archive (about 35 MB).</p>
+          <p>One <code>cciN.txt</code> file per N in a single archive (35.56 MB).</p>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={all}>Download .7z</button>
         </div>
         <div className="download-card">

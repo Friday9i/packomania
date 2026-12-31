@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fillResultsRows } from '../src/lib/cciResultsRows.js'
 import { displayAuthor20261231, displayDistBest, displayDistPacko, tableToText } from '../src/lib/cciDownloads.js'
-import { groupOverview, rangeForN } from '../src/lib/overviewRanges.js'
+import { galleryGroupsForRange, groupOverview, rangeForN } from '../src/lib/overviewRanges.js'
 
 const { rows: catalogueRows, overview, references } = JSON.parse(readFileSync(new URL('../src/data/cci.json', import.meta.url)))
 const rows = fillResultsRows(catalogueRows)
 
-test('overview range labels stay on the 500-wide bounds through 5000', () => {
+test('overview range labels stay on the 500-wide bounds, and the last label includes 5023', () => {
   const g = groupOverview(rows, overview)
   assert.deepEqual(g.map((r) => r.href?.split('/').pop() ?? null),
     ['d1.html', 'd42.html', 'd84.html', 'd125.html', 'd167.html', 'd209.html', 'cci3000.html', 'cci3505.html', null, null])
@@ -22,10 +22,10 @@ test('overview range labels stay on the 500-wide bounds through 5000', () => {
     '3000–3500',
     '3500–4000',
     '4000–4500',
-    '4500–5000',
+    '4500–5023',
   ])
   assert.equal(g[0].from, 1)
-  assert.equal(g.at(-1).to, 5000)
+  assert.equal(g.at(-1).label, '4500–5023')
 })
 
 test('each labeled range shows the overlapping row span through N=5023', () => {
@@ -56,8 +56,29 @@ test('each labeled range shows the overlapping row span through N=5023', () => {
   assert.deepEqual(rows.filter((row) => !g.some((range) => row.n >= range.rowFrom && row.n <= range.rowTo)).map((row) => row.n), [1])
   assert.equal(rangeForN(g, 500).label, '1–500')
   assert.equal(rangeForN(g, 500, g[1]).label, '500–1000')
-  assert.equal(rangeForN(g, 5023).label, '4500–5000')
+  assert.equal(rangeForN(g, 5023).label, '4500–5023')
   assert.equal(rangeForN(g, 1), null)
+})
+
+test('a range gallery lists overlapping Packo groups and later picture pages', () => {
+  const g = groupOverview(rows, overview)
+  const first = galleryGroupsForRange(g[0], overview, rows)
+  assert.equal(first[0].href, 'https://www.packomania.com/cci/d1.html')
+  assert.equal(first[0].label, '1-12')
+  assert.ok(first.some((group) => group.label === '493-504'))
+  assert.ok(first.some((group) => group.label === '505-516'))
+  assert.equal(first.some((group) => group.kind === 'picture'), false)
+
+  const later = galleryGroupsForRange(g[6], overview, rows)
+  assert.equal(later[0].kind, 'picture')
+  assert.equal(later[0].href, 'https://www.packomania.com/cci/cci3000.html')
+  assert.ok(later.some((group) => group.href === 'https://www.packomania.com/cci/cci3000.html'))
+  assert.equal(later.some((group) => group.label === 'N = 3506'), false)
+
+  const pictured = galleryGroupsForRange(g[7], overview, rows)
+  assert.ok(pictured.some((group) => group.href === 'https://www.packomania.com/cci/cci3877.html'))
+  assert.equal(pictured.some((group) => group.label === 'N = 3878'), false)
+  assert.deepEqual(galleryGroupsForRange(g.at(-1), overview, rows), [])
 })
 
 test('missing N keep dist-best values and NA in every other Results column', () => {

@@ -7,7 +7,13 @@
 .cci-hero__cta { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .cci-samples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.65rem; animation: rise-in 800ms 100ms ease both; }
 .cci-sample { text-decoration: none; color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; text-align: center; }
-.cci-sample img { width: 100%; aspect-ratio: 1; object-fit: contain; background: rgba(255,255,255,0.65); border: 1px solid var(--line); margin-bottom: 0.35rem; transition: transform 200ms ease; }
+.cci-sample img { width: 100%; aspect-ratio: 1; object-fit: contain; background: rgba(255,255,255,0.65); border: 1px solid var(--line); transition: transform 200ms ease; }
+.cci-other-graphs { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.range-table { width: min(100%, 28rem); border-collapse: collapse; margin: 0.8rem 0 0.4rem; }
+.range-table th, .range-table td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid rgba(18,32,41,0.08); }
+.range-table .range-chip { width: 100%; }
+.gallery-list { columns: 3; gap: 1.2rem; margin: 0.8rem 0 1rem; padding-left: 1.1rem; }
+.gallery-list li { break-inside: avoid; margin: 0.15rem 0; }
 .cci-sample:hover img { transform: translateY(-3px); }
 .cci-toc {
   max-width: var(--max); margin: 0 auto 1rem; padding: 0.75rem 1.25rem;

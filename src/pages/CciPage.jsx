@@ -12,6 +12,12 @@ import './CciPage.css'
 import './AuthPages.css'
 
 const SAMPLE_NS = [7, 19, 37, 61, 91]
+const OTHER_GRAPHS = [
+  { title: 'Circles in a square', href: 'https://www.packomania.com/csq/csq.html', img: 'https://www.packomania.com/csq.gif' },
+  { title: 'Circles in an isosceles right triangle', href: 'https://www.packomania.com/crt/crt.html', img: 'https://www.packomania.com/crt.gif' },
+  { title: 'Circles in a semicircle', href: 'https://www.packomania.com/csc/csc.html', img: 'https://www.packomania.com/csc.gif' },
+  { title: 'Circles in a circular quadrant', href: 'https://www.packomania.com/ccq/ccq.html', img: 'https://www.packomania.com/ccq.gif' },
+]
 
 export default function CciPage() {
   const [cci, setCci] = useState(null)
@@ -115,13 +121,9 @@ export default function CciPage() {
           </p>
           <h1>{cci.title}</h1>
           <p className="cci-lede">
-            Results through <strong>N = {cci.completeUpTo}</strong>, plus more values beyond.
-            Last update <time>{cci.lastUpdate}</time>.
+            Results through <strong>N = 5023</strong>. Distances are as of 2026-12-31.
+            The Packo reference distances are as of 2026-11-30.
           </p>
-          <div className="cci-hero__cta">
-            <a className="btn btn-primary" href="#results">Open results table</a>
-            <a className="btn btn-ghost" href="#download">Downloads</a>
-          </div>
         </div>
         <div className="cci-samples" aria-label="Sample packings">
           {SAMPLE_NS.map((n) => (
@@ -134,15 +136,23 @@ export default function CciPage() {
               title={`N = ${n}`}
             >
               <img src={`https://www.packomania.com/cci/pic/cci${n}.gif`} alt={`Packing for N = ${n}`} />
-              <span>N = {n}</span>
             </a>
           ))}
         </div>
+        <p className="cci-other-graphs">
+          Other configuration graphs:{' '}
+          {OTHER_GRAPHS.map((graph, index) => (
+            <span key={graph.href}>
+              {index ? ', ' : ''}
+              <a href={graph.href} target="_blank" rel="noreferrer">{graph.title}</a>
+            </span>
+          ))}
+          .
+        </p>
       </header>
 
       <nav className="cci-toc" aria-label="On this page">
         <a href="#download">Download</a>
-        <a href="#overview">Overview</a>
         <a href="#results">Results</a>
         <a href="#history">History</a>
         <a href="#references">References</a>
@@ -154,33 +164,41 @@ export default function CciPage() {
           <CciDownloads rows={rows} references={references} tableDate={cci.lastUpdate} />
         </section>
 
-        <section id="overview" className="cci-block">
-          <h2>Overview</h2>
+        <section id="results" className="cci-block">
+          <h2>Results</h2>
           <p>
-            Select a range to filter the results table. The link below it opens the source gallery where that
-            range starts, or the first picture when the source has no gallery.
+            One configuration per N is shown. <strong>Proven</strong> optima use a bold radius.
+            Orange ratio cells mark violations of Cantrell’s conjectured upper bound.
           </p>
-          <div className="range-grid">
-            {cci.ranges.map((r) => (
-              <div key={r.label} className="range-item">
-                <button
-                  type="button"
-                  className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
-                  aria-pressed={rangeFilter?.label === r.label}
-                  onClick={() => {
-                    setHighlightN(null)
-                    setRangeFilter((prev) =>
-                      prev?.label === r.label ? null : { rowFrom: r.rowFrom, rowTo: r.rowTo, label: r.label },
-                    )
-                    document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })
-                  }}
-                >
-                  {r.label}
-                </button>
-                {r.href ? <a className="range-link" href={r.href} target="_blank" rel="noreferrer">{r.target} ↗</a> : null}
-              </div>
-            ))}
-          </div>
+          <table className="range-table">
+            <thead>
+              <tr><th>Results</th><th>Gallery</th></tr>
+            </thead>
+            <tbody>
+              {cci.ranges.map((r) => (
+                <tr key={r.label} className={rangeFilter?.label === r.label ? 'is-active' : undefined}>
+                  <td>
+                    <button
+                      type="button"
+                      className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
+                      aria-pressed={rangeFilter?.label === r.label}
+                      onClick={() => {
+                        setHighlightN(null)
+                        setRangeFilter((prev) =>
+                          prev?.label === r.label ? null : { rowFrom: r.rowFrom, rowTo: r.rowTo, label: r.label },
+                        )
+                      }}
+                    >
+                      {r.label}
+                    </button>
+                  </td>
+                  <td>
+                    <Link to={`/cci/gallery/${r.from}`}>Gallery</Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <p className="hint">
             {rangeFilter ? (
               <>
@@ -188,14 +206,6 @@ export default function CciPage() {
                 <button type="button" className="linkish" onClick={() => { setHighlightN(null); setRangeFilter(null) }}>Clear</button>
               </>
             ) : null}
-          </p>
-        </section>
-
-        <section id="results" className="cci-block">
-          <h2>Results</h2>
-          <p>
-            One configuration per N is shown. <strong>Proven</strong> optima use a bold radius.
-            Orange ratio cells mark violations of Cantrell’s conjectured upper bound.
           </p>
           <details className="legend">
             <summary>Column legend</summary>
