@@ -141,14 +141,19 @@ export default function CciPage() {
       </header>
 
       <nav className="cci-toc" aria-label="On this page">
-        <a href="#overview">Overview</a>
         <a href="#download">Download</a>
+        <a href="#overview">Overview</a>
         <a href="#results">Results</a>
         <a href="#history">History</a>
         <a href="#references">References</a>
       </nav>
 
       <main className="cci-main">
+        <section id="download" className="cci-block">
+          <h2>Download</h2>
+          <CciDownloads rows={rows} references={references} tableDate={cci.lastUpdate} />
+        </section>
+
         <section id="overview" className="cci-block">
           <h2>Overview</h2>
           <p>
@@ -184,11 +189,6 @@ export default function CciPage() {
               </>
             ) : null}
           </p>
-        </section>
-
-        <section id="download" className="cci-block">
-          <h2>Download</h2>
-          <CciDownloads rows={rows} references={references} tableDate={cci.lastUpdate} />
         </section>
 
         <section id="results" className="cci-block">
