@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fillResultsRows } from '../src/lib/cciResultsRows.js'
-import { displayDistBest, displayDistPacko, tableToText } from '../src/lib/cciDownloads.js'
+import { displayAuthor20261231, displayDistBest, displayDistPacko, tableToText } from '../src/lib/cciDownloads.js'
 import { groupOverview, rangeForN } from '../src/lib/overviewRanges.js'
 
 const { rows: catalogueRows, overview, references } = JSON.parse(readFileSync(new URL('../src/data/cci.json', import.meta.url)))
@@ -79,11 +79,14 @@ test('missing N keep dist-best values and NA in every other Results column', () 
   assert.equal(displayDistBest(5000, 1), '0.0270193727967')
   assert.equal(displayDistPacko(5000), '0.0270166211730')
   assert.equal(displayDistPacko(2612), null)
+  assert.equal(displayAuthor20261231(gap, references), 'NA')
+  assert.equal(displayAuthor20261231(rows.find((row) => row.n === 5000), references), 'NA')
   assert.deepEqual(packo, catalogue)
 
   const lines = tableToText(rows, references).trimEnd().split('\n')
   assert.equal(lines.length, 5024)
   assert.match(lines[0], /dist-Packo-261130/)
+  assert.match(lines[0], /Author\/ref Packo\s+Author 2026-12-31\s+reference/)
   const gapLine = lines.find((line) => line.trim().startsWith('2612 '))
   assert.equal(gapLine.trim().split(/\s+/)[2], 'NA')
   assert.match(gapLine, /0\.0374254242709/)

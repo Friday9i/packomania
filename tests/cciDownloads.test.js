@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 import { applyAcceptedRecord, enableBeatableSandbox, mergeRowsWithOverlay } from '../src/data/recordsStore.js'
-import { displayDistBest, displayDistPacko, displayedDistanceTriple, firstBestDistanceIndex, getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
+import { displayAuthor20261231, displayDistBest, displayDistPacko, displayedDistanceTriple, firstBestDistanceIndex, getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
 import { formatChunk, readIndex } from '../scripts/format-cci-packings.mjs'
 import { formatMetric, formatPacking, truncateDecimals } from '../src/lib/precision.js'
 import { fileURLToPath } from 'node:url'
@@ -64,18 +64,19 @@ test('the sandbox row keeps the catalogue packing', async () => {
 test('table text mirrors displayed values', () => {
   const lines = tableToText(seed(), references).trimEnd().split('\n').map((l) => {
     const c = l.trim().split(/\s+/)
-    return c[13] === 'demo' ? [...c.slice(0, 13), 'demo submission'] : c
+    return c.at(-2) === 'demo' && c.at(-1) === 'submission' ? [...c.slice(0, -2), 'demo submission'] : c
   })
   assert.equal(lines.length, rows.length + 1)
   assert.deepEqual(lines[0].slice(0, 6), ['n', 'radius', 'dist-Packo-261130', 'dist-best_261215', 'dist-best_261231', 'ratio'])
-  assert.deepEqual(lines[1], ['1', '1.0000000000000', 'NA', '—', '—', '1.0000000000', '1.0000000000000', '1', '—', '1', '—', 'C₁', '—', '—'])
+  assert.match(tableToText(seed(), references).split('\n')[0], /Author\/ref Packo\s+Author 2026-12-31\s+reference/)
+  assert.deepEqual(lines[1], ['1', '1.0000000000000', 'NA', '—', '—', '1.0000000000', '1.0000000000000', '1', '—', '1', '—', 'C₁', '—', 'NA', '—'])
   const n2 = lines.find((l) => l[0] === '2')
   assert.deepEqual(n2.slice(3, 5), ['2.0000000000000', '2.0000000000000'])
   const n140 = lines.find((l) => l[0] === '140')
   assert.deepEqual(n140.slice(3, 5), ['0.1658405388532', '0.1658405388532'])
   const r = lines.find((l) => l[0] === '2000')
   assert.deepEqual(r.slice(2, 6), [displayDistPacko(2000), displayDistBest(2000, 0), displayDistBest(2000, 1), (1 / 0.021).toFixed(10)])
-  assert.deepEqual(r.slice(7), ['NA', 'NA', 'NA', 'NA', 'NA', 'Tester', 'demo submission'])
+  assert.deepEqual(r.slice(-3), ['Tester', 'NA', 'demo submission'])
 })
 
 test('packings use .txt and uploads still accept .pck', async () => {
@@ -115,7 +116,7 @@ test('table text truncates density', () => {
 test('table text uses fixed-width columns', () => {
   const lines = tableToText(seed(), references).trimEnd().split('\n')
   assert.ok(!lines.some((l) => l.includes('\t')))
-  const at = lines[0].indexOf('author')
+  const at = lines[0].indexOf('Author/ref Packo')
   assert.ok(lines.find((l) => l.startsWith('2000 ')).slice(at).startsWith('Tester'))
 })
 
@@ -134,6 +135,22 @@ test('the first displayed best distance is bolded, including ties', () => {
   assert.equal(displayDistPacko(5000), '0.0270166211730')
   assert.equal(displayDistPacko(1), null)
   assert.equal(displayDistPacko(5023), null)
+})
+
+test('Author 2026-12-31 copies the Packo author only when Packo is bold', () => {
+  const n3427 = rows.find((r) => r.n === 3427)
+  const n140 = rows.find((r) => r.n === 140)
+  const n218 = rows.find((r) => r.n === 218)
+  assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n3427)), 0)
+  assert.equal(displayAuthor20261231(n3427, references), 'Eckard Specht')
+  assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n140)), 1)
+  assert.equal(displayAuthor20261231(n140, references), 'NA')
+  assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n218)), 2)
+  assert.equal(displayAuthor20261231(n218, references), 'NA')
+  const text = tableToText(rows, references)
+  assert.match(text.split('\n')[0], /Author\/ref Packo\s+Author 2026-12-31\s+reference/)
+  assert.match(text.split('\n').find((line) => line.trim().startsWith('3427 ')), /Eckard Specht\s+Eckard Specht\s+\[31\]/)
+  assert.match(text.split('\n').find((line) => line.trim().startsWith('140 ')), /\sNA\s+\[21\]/)
 })
 
 test('snapshot distances truncate toward zero and leave unmatched N empty', () => {

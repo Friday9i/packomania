@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
-import { displayedDistanceTriple, firstBestDistanceIndex, formatSymmetry } from '../lib/cciDownloads.js'
+import { displayAuthor20261231, displayedDistanceTriple, firstBestDistanceIndex, formatSymmetry } from '../lib/cciDownloads.js'
 import { fillResultsRows } from '../lib/cciResultsRows.js'
 import { formatMetric } from '../lib/precision.js'
 import { groupOverview, rangeForN } from '../lib/overviewRanges.js'
@@ -246,7 +246,7 @@ export default function CciPage() {
                 <tr>
                   <th>N</th><th>radius</th><th>dist-Packo-261130</th><th>dist-best_261215</th><th>dist-best_261231</th><th>ratio</th><th>density</th>
                   <th>contacts</th><th>loose</th><th>boundary</th><th>core</th>
-                  <th>symmetry</th><th>Author / reference</th>
+                  <th>symmetry</th><th>Author/ref Packo</th><th>Author 2026-12-31</th>
                 </tr>
               </thead>
               <tbody>
@@ -277,11 +277,12 @@ export default function CciPage() {
                     <td className="col-author">
                       <AuthorCell authors={r.authors} reference={r.reference} refIds={r.refIds} references={references} />
                     </td>
+                    <td className="col-author">{displayAuthor20261231(r, references)}</td>
                   </tr>
                   )
                 })}
                 {!filtered.length ? (
-                  <tr><td colSpan={14} className="empty">No rows match the current filters.</td></tr>
+                  <tr><td colSpan={15} className="empty">No rows match the current filters.</td></tr>
                 ) : null}
               </tbody>
             </table>

@@ -68,6 +68,13 @@ export function displayedDistanceTriple(row) {
   ]
 }
 
+// The 15-Dec and 31-Dec results have no stored author. Copy the Packo author
+// only when dist-Packo-261130 is the bold cell.
+export function displayAuthor20261231(row, references = []) {
+  if (firstBestDistanceIndex(displayedDistanceTriple(row)) !== 0) return 'NA'
+  return authorParts(row, references).label || 'NA'
+}
+
 function displayMetric(row, key) {
   if (key === 'radius' || key === 'density') return formatMetric(row[key])
   if (key === 'distance' || key === 'dist-Packo-261130') return displayDistPacko(row.n) ?? 'NA'
@@ -91,11 +98,11 @@ const METRICS = [
 
 export function tableToText(rows, references) {
   const cell = (v) => (v == null ? EMPTY : String(v).replace(/[\t\r\n]+/g, ' '))
-  const lines = [['n', ...METRICS, 'symmetry', 'author', 'reference']]
+  const lines = [['n', ...METRICS, 'symmetry', 'Author/ref Packo', 'Author 2026-12-31', 'reference']]
   for (const r of rows) {
     const { label, cite } = authorParts(r, references)
     lines.push(
-      [r.n, ...METRICS.map((k) => displayMetric(r, k)), formatSymmetry(r.symmetry), label, cite].map(cell),
+      [r.n, ...METRICS.map((k) => displayMetric(r, k)), formatSymmetry(r.symmetry), label, displayAuthor20261231(r, references), cite].map(cell),
     )
   }
   // Space-padded columns; numbers right-aligned, labels left-aligned.
