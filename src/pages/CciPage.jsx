@@ -181,7 +181,6 @@ export default function CciPage() {
           <h2>Results</h2>
           <p>
             One configuration per N is shown. <strong>Proven</strong> optima use a bold radius.
-            Orange ratio cells mark violations of Cantrell’s conjectured upper bound.
           </p>
           <div className="range-columns">
             {[cci.ranges.slice(0, 5), cci.ranges.slice(5)].map((column, columnIndex) => (
@@ -293,7 +292,7 @@ export default function CciPage() {
                     <td className={bestDistance === 0 ? 'is-best-distance' : undefined}>{distances[0]}</td>
                     <td className={bestDistance === 1 ? 'is-best-distance' : undefined}>{distances[1]}</td>
                     <td className={bestDistance === 2 ? 'is-best-distance' : undefined}>{distances[2]}</td>
-                    <td className={r.cantrellViolated ? 'is-cantrell' : undefined}>{r.ratio ?? '—'}</td>
+                    <td>{r.ratio ?? '—'}</td>
                     <td>{formatMetric(r.density) ?? '—'}</td>
                     <td>{r.contacts ?? '—'}</td>
                     <td>{r.loose ?? '—'}</td>

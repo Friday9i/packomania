@@ -72,7 +72,6 @@
 .results-table .col-n a:hover { text-decoration: underline; }
 .results-table .is-proven { font-weight: 800; color: var(--proven); }
 .results-table .is-best-distance { font-weight: 800; }
-.results-table .is-cantrell { background: transparent; color: var(--warn); font-weight: 700; }
 .results-table tr.is-highlight td { background: var(--teal-mist); }
 .results-table .empty { text-align: center; padding: 1.5rem; color: var(--slate); }
 .pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.9rem; }
