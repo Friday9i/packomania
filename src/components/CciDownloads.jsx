@@ -62,7 +62,7 @@ export default function CciDownloads({ rows, references }) {
   function all() {
     run(async () => {
       setStatus({ text: 'Preparing archive…' })
-      const a = await getArchive(rows.filter((r) => !r.gap), {
+      const a = await getArchive(rows.filter((r) => !r.gap || r.overlaySource === 'submission'), {
         loadPacking,
         onProgress: (f) => setStatus({ text: `Preparing archive… ${Math.round(f * 100)}%` }),
       })
@@ -97,7 +97,7 @@ export default function CciDownloads({ rows, references }) {
         </form>
         <div className="download-card">
           <h3>All packings</h3>
-          <p>One <code>cciN.txt</code> file per N in a single archive (35.56 MB).</p>
+          <p>One <code>cciN.txt</code> file per N in a single archive (49.50 MB).</p>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={all}>Download .7z</button>
         </div>
         <div className="download-card">

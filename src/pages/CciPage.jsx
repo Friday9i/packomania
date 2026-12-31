@@ -35,7 +35,7 @@ export default function CciPage() {
     import('../data/cci.json').then((mod) => {
       if (!cancelled) {
         const data = mod.default
-        const rows = fillResultsRows(mergeRowsWithOverlay(data.rows))
+        const rows = mergeRowsWithOverlay(fillResultsRows(data.rows))
         setCci({ ...data, rows, ranges: groupOverview(rows, data.overview) })
       }
     })

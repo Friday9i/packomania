@@ -11,6 +11,8 @@ import {
 } from '../src/data/recordsStore.js'
 
 import { judgeAgainstRecord } from '../src/lib/pck.js'
+import { fillResultsRows } from '../src/lib/cciResultsRows.js'
+import { displayedDistanceTriple } from '../src/lib/cciDownloads.js'
 
 const { rows } = JSON.parse(readFileSync(new URL('../src/data/cci.json', import.meta.url)))
 const byN = (list, n) => list.find((r) => r.n === n)
@@ -45,6 +47,25 @@ test('derived metrics match every catalogue row', () => {
 
 test('without accepted records the catalogue is unchanged', () => {
   assert.equal(mergeRowsWithOverlay(rows), rows)
+})
+
+test('an accepted packing for an N without a Packo row appears in Results', () => {
+  const radius = 0.01
+  const gap = fillResultsRows(rows).find((row) => row.n === 2601)
+  assert.equal(gap.gap, true)
+  assert.equal(gap.radius, 'NA')
+  const distances = displayedDistanceTriple(gap)
+  applyAcceptedRecord(2601, { radius, density: 2601 * radius ** 2, authors: 'Gap Tester', packingId: 'gap-pack' })
+  const merged = mergeRowsWithOverlay(fillResultsRows(rows))
+  const accepted = merged.find((row) => row.n === 2601)
+  assertAccepted(accepted, radius)
+  assert.equal(accepted.density, String(2601 * radius ** 2))
+  assert.equal(accepted.authors, 'Gap Tester')
+  assert.equal(accepted.overlaySource, 'submission')
+  assert.equal(accepted.packingId, 'gap-pack')
+  assert.deepEqual(displayedDistanceTriple(accepted), distances)
+  assert.equal(merged.find((row) => row.n === 2602).radius, 'NA')
+  assert.equal(merged.length, 5023)
 })
 
 test('a newly accepted packing updates only its own row', () => {

@@ -5,6 +5,7 @@ import { inflateRawSync } from 'node:zlib'
 import { applyAcceptedRecord, enableBeatableSandbox, mergeRowsWithOverlay } from '../src/data/recordsStore.js'
 import { displayAuthor20261231, displayDistBest, displayDistPacko, displayedDistanceTriple, firstBestDistanceIndex, getArchive, getPacking, packingName, indexCatalogue, tableToText } from '../src/lib/cciDownloads.js'
 import { formatChunk, readIndex } from '../scripts/format-cci-packings.mjs'
+import { fillResultsRows } from '../src/lib/cciResultsRows.js'
 import { formatMetric, formatPacking, truncateDecimals } from '../src/lib/precision.js'
 import { fileURLToPath } from 'node:url'
 import { isPackingFile, parsePckText } from '../src/lib/pck.js'
@@ -54,6 +55,20 @@ test('accepted rows never fall back to the catalogue packing', async () => {
   assert.equal(a.count, 2)
   assert.deepEqual(a.missing, [2001])
   assert.equal(inflateRawSync(a.parts[3]).toString(), exported)
+})
+
+test('an accepted packing for an N without a Packo row can be downloaded', async () => {
+  const text = '0.01\nGap Tester\n0 0\n'
+  stored.set('gap1', text)
+  applyAcceptedRecord(2601, { radius: 0.01, density: 0.2601, authors: 'Gap Tester', packingId: 'gap1' })
+  const merged = mergeRowsWithOverlay(fillResultsRows(rows))
+  const row = byN(merged, 2601)
+  const packing = await getPacking(row, deps)
+  assert.equal(packing.source, 'accepted')
+  assert.equal(packing.text, formatPacking(text, 2601))
+  const archive = await getArchive(merged.filter((item) => item.n === 2600 || item.n === 2601), deps)
+  assert.equal(archive.count, 2)
+  assert.deepEqual(archive.missing, [])
 })
 
 test('the sandbox row keeps the catalogue packing', async () => {

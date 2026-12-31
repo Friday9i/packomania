@@ -16,7 +16,7 @@ export default function CciGalleryPage() {
     import('../data/cci.json').then((mod) => {
       if (cancelled) return
       const data = mod.default
-      const rows = fillResultsRows(mergeRowsWithOverlay(data.rows))
+      const rows = mergeRowsWithOverlay(fillResultsRows(data.rows))
       const ranges = groupOverview(rows, data.overview)
       const range = ranges.find((item) => String(item.from) === String(from)) ?? null
       setState({
