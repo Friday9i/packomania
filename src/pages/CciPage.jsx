@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SiteNav from '../components/SiteNav.jsx'
 import AuthorCell from '../components/AuthorCell.jsx'
 import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
 import { displayDistance, displayDistBest, formatSymmetry } from '../lib/cciDownloads.js'
+import { fillResultsRows } from '../lib/cciResultsRows.js'
 import { formatMetric } from '../lib/precision.js'
 import { groupOverview, rangeForN } from '../lib/overviewRanges.js'
 import './CciPage.css'
@@ -20,6 +21,7 @@ export default function CciPage() {
   const [provenOnly, setProvenOnly] = useState(false)
   const [cantrellOnly, setCantrellOnly] = useState(false)
   const highlightRef = useRef(null)
+  const tableWrapRef = useRef(null)
   const [highlightN, setHighlightN] = useState(null)
 
   useEffect(() => {
@@ -27,7 +29,8 @@ export default function CciPage() {
     import('../data/cci.json').then((mod) => {
       if (!cancelled) {
         const data = mod.default
-        setCci({ ...data, rows: mergeRowsWithOverlay(data.rows), ranges: groupOverview(data.rows, data.overview) })
+        const rows = fillResultsRows(mergeRowsWithOverlay(data.rows))
+        setCci({ ...data, rows, ranges: groupOverview(rows, data.overview) })
       }
     })
     return () => {
@@ -60,6 +63,10 @@ export default function CciPage() {
     }
     return list
   }, [rows, query, rangeFilter, provenOnly, cantrellOnly])
+
+  useLayoutEffect(() => {
+    if (highlightN == null && tableWrapRef.current) tableWrapRef.current.scrollTop = 0
+  }, [rangeFilter, highlightN])
 
   useEffect(() => {
     if (highlightN != null && highlightRef.current) {
@@ -156,6 +163,7 @@ export default function CciPage() {
                   className={`range-chip${rangeFilter?.label === r.label ? ' is-active' : ''}`}
                   aria-pressed={rangeFilter?.label === r.label}
                   onClick={() => {
+                    setHighlightN(null)
                     setRangeFilter((prev) =>
                       prev?.label === r.label ? null : { rowFrom: r.rowFrom, rowTo: r.rowTo, label: r.label },
                     )
@@ -164,7 +172,7 @@ export default function CciPage() {
                 >
                   {r.label}
                 </button>
-                <a className="range-link" href={r.href} target="_blank" rel="noreferrer">{r.target} ↗</a>
+                {r.href ? <a className="range-link" href={r.href} target="_blank" rel="noreferrer">{r.target} ↗</a> : null}
               </div>
             ))}
           </div>
@@ -172,7 +180,7 @@ export default function CciPage() {
             {rangeFilter ? (
               <>
                 Active: <strong>{rangeFilter.label}</strong>.{' '}
-                <button type="button" className="linkish" onClick={() => setRangeFilter(null)}>Clear</button>
+                <button type="button" className="linkish" onClick={() => { setHighlightN(null); setRangeFilter(null) }}>Clear</button>
               </>
             ) : null}
           </p>
@@ -213,7 +221,7 @@ export default function CciPage() {
             <form className="field jump-form" onSubmit={onJump}>
               <span>Jump to N</span>
               <div className="jump-row">
-                <input value={jump} onChange={(e) => setJump(e.target.value)} placeholder="1–2600+" inputMode="numeric" />
+                <input value={jump} onChange={(e) => setJump(e.target.value)} placeholder="1–5000" inputMode="numeric" />
                 <button type="submit" className="btn btn-primary">Go</button>
               </div>
             </form>
@@ -232,7 +240,7 @@ export default function CciPage() {
             {filtered.length !== rows.length ? ` (filtered from ${rows.length})` : ''}.
           </p>
 
-          <div className="table-wrap">
+          <div className="table-wrap" ref={tableWrapRef}>
             <table className="results-table">
               <thead>
                 <tr>
@@ -250,7 +258,7 @@ export default function CciPage() {
                     style={r.nBg ? { '--n-bg': r.nBg } : undefined}
                   >
                     <td className="col-n" data-has-bg={r.nBg ? '1' : undefined}>
-                      <a href={r.picture} target="_blank" rel="noreferrer">{r.n}</a>
+                      {r.picture ? <a href={r.picture} target="_blank" rel="noreferrer">{r.n}</a> : r.n}
                     </td>
                     <td className={r.proven ? 'is-proven' : undefined}>{formatMetric(r.radius) ?? '—'}</td>
                     <td>{displayDistance(r) ?? '—'}</td>

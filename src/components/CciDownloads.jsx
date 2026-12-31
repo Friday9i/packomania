@@ -48,7 +48,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
     run(async () => {
       const p = await getPacking(row, { loadPacking })
       if (p.missing) {
-        return { error: true, text: `No coordinates are stored for the accepted packing N = ${n}, so there is nothing to download.` }
+        return { error: true, text: `No coordinates are stored for N = ${n}, so there is nothing to download.` }
       }
       saveFile([p.text], packingName(n), TEXT)
       let text = `Downloaded ${packingName(n)}${p.source === 'accepted' ? ' (accepted submission)' : ''}.`
@@ -62,7 +62,7 @@ export default function CciDownloads({ rows, references, tableDate }) {
   function all() {
     run(async () => {
       setStatus({ text: 'Preparing archive…' })
-      const a = await getArchive(rows, {
+      const a = await getArchive(rows.filter((r) => !r.gap), {
         loadPacking,
         onProgress: (f) => setStatus({ text: `Preparing archive… ${Math.round(f * 100)}%` }),
       })
