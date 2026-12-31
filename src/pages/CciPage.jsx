@@ -6,18 +6,16 @@ import { mergeRowsWithOverlay } from '../data/recordsStore.js'
 import CciDownloads from '../components/CciDownloads.jsx'
 import { displayDistance, displayDistBest, formatSymmetry } from '../lib/cciDownloads.js'
 import { formatMetric } from '../lib/precision.js'
-import { groupOverview } from '../lib/overviewRanges.js'
+import { groupOverview, rangeForN } from '../lib/overviewRanges.js'
 import './CciPage.css'
 import './AuthPages.css'
 
-const PAGE_SIZE = 50
 const SAMPLE_NS = [7, 19, 37, 61, 91]
 
 export default function CciPage() {
   const [cci, setCci] = useState(null)
   const [query, setQuery] = useState('')
   const [jump, setJump] = useState('')
-  const [page, setPage] = useState(0)
   const [rangeFilter, setRangeFilter] = useState(null)
   const [provenOnly, setProvenOnly] = useState(false)
   const [cantrellOnly, setCantrellOnly] = useState(false)
@@ -63,35 +61,24 @@ export default function CciPage() {
     return list
   }, [rows, query, rangeFilter, provenOnly, cantrellOnly])
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const safePage = Math.min(page, pageCount - 1)
-  const pageRows = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
-
-  useEffect(() => {
-    setPage(0)
-  }, [query, rangeFilter, provenOnly, cantrellOnly])
-
   useEffect(() => {
     if (highlightN != null && highlightRef.current) {
       highlightRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' })
     }
-  }, [highlightN, safePage])
+  }, [highlightN, filtered])
 
   function goToN(n) {
-    const idx = filtered.findIndex((r) => r.n === n)
-    if (idx < 0) {
-      setQuery(String(n))
-      setRangeFilter(null)
+    const visible = filtered.some((r) => r.n === n)
+    if (!visible) {
+      const nextRange = rangeForN(cci.ranges, n, rangeFilter)
+      setQuery('')
+      setRangeFilter(nextRange)
       setProvenOnly(false)
       setCantrellOnly(false)
-      const fullIdx = rows.findIndex((r) => r.n === n)
-      if (fullIdx >= 0) {
-        setPage(Math.floor(fullIdx / PAGE_SIZE))
-        setHighlightN(n)
-      }
+      if (rows.some((r) => r.n === n)) setHighlightN(n)
+      else setQuery(String(n))
       return
     }
-    setPage(Math.floor(idx / PAGE_SIZE))
     setHighlightN(n)
   }
 
@@ -241,8 +228,7 @@ export default function CciPage() {
           </div>
 
           <p className="table-meta">
-            Showing {pageRows.length ? safePage * PAGE_SIZE + 1 : 0}–
-            {Math.min((safePage + 1) * PAGE_SIZE, filtered.length)} of {filtered.length} rows
+            Showing {filtered.length} row{filtered.length === 1 ? '' : 's'}
             {filtered.length !== rows.length ? ` (filtered from ${rows.length})` : ''}.
           </p>
 
@@ -256,7 +242,7 @@ export default function CciPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageRows.map((r) => (
+                {filtered.map((r) => (
                   <tr
                     key={r.n}
                     ref={highlightN === r.n ? highlightRef : null}
@@ -282,17 +268,11 @@ export default function CciPage() {
                     </td>
                   </tr>
                 ))}
-                {!pageRows.length ? (
+                {!filtered.length ? (
                   <tr><td colSpan={14} className="empty">No rows match the current filters.</td></tr>
                 ) : null}
               </tbody>
             </table>
-          </div>
-
-          <div className="pager">
-            <button type="button" className="btn btn-ghost" disabled={safePage <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>Previous</button>
-            <span>Page {safePage + 1} / {pageCount}</span>
-            <button type="button" className="btn btn-ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}>Next</button>
           </div>
         </section>
 
