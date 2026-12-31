@@ -26,7 +26,7 @@ export const sections = [
         id: 'fixed-classic',
         items: [
           { title: 'Circles in a square', href: `${P}/csq/csq.html`, updated: '19-Nov-2026', thumb: 'https://www.packomania.com/csq.gif', calc: `${P}/csq/csq.html#Applications` },
-          { title: 'Circles in a circle', href: '/cci', internal: true, updated: '22-Nov-2026', thumb: 'https://www.packomania.com/cci.gif', featured: true },
+          { title: 'Circles in a circle', href: '/cci', internal: true, summary: 'Results through N = 5023. Distances are as of 2026-12-31. The Packo reference distances are as of 2026-11-30.', thumb: 'https://www.packomania.com/cci.gif', featured: true },
           {
             title: 'Circles in rectangles', href: null, updated: '25-Jun-2013',
             children: [100, 200, 300, 400, 500, 600, 700, 800].map((w) => ({

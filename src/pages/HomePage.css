@@ -51,7 +51,9 @@
   display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.85rem 1.1rem;
 }
 .cat-item { padding: 0.55rem 0; }
+.cat-item.is-featured { grid-column: span 2; }
 .cat-item.is-featured .cat-item__title { color: var(--teal-deep); }
+.cat-item__summary { max-width: 42rem; }
 .cat-item__main { display: flex; gap: 0.75rem; align-items: flex-start; }
 .cat-item__thumb {
   width: 64px; height: 64px; object-fit: contain;
@@ -72,4 +74,5 @@
   .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 1.5rem; }
   .hero__visual { order: -1; min-height: 280px; }
   .hero__photo { width: 120px; bottom: 0; }
+  .cat-item.is-featured { grid-column: auto; }
 }

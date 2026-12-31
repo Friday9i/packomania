@@ -103,6 +103,9 @@ export default function HomePage() {
                           ) : null}
                         </div>
                       </div>
+                      {item.summary ? (
+                        <p className="cat-item__meta cat-item__summary">{item.summary}</p>
+                      ) : null}
                       {item.children ? (
                         <ul className="cat-sublist">
                           {item.children.map((child) => (
