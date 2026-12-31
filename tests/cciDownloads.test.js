@@ -76,7 +76,9 @@ test('table text mirrors displayed values', () => {
   assert.deepEqual(n140.slice(3, 5), ['0.1658405388532', '0.1658405388532'])
   const r = lines.find((l) => l[0] === '2000')
   assert.deepEqual(r.slice(2, 6), [displayDistPacko(2000), displayDistBest(2000, 0), displayDistBest(2000, 1), (1 / 0.021).toFixed(10)])
-  assert.deepEqual(r.slice(-3), ['Tester', 'NA', 'demo submission'])
+  assert.equal(r.includes('Tester'), true)
+  assert.equal(r.at(-1), 'demo submission')
+  assert.match(tableToText(seed(), references).split('\n').find((line) => line.trim().startsWith('2000 ')), /Tester\s+Karl Desfontaines\s+demo submission/)
 })
 
 test('packings use .txt and uploads still accept .pck', async () => {
@@ -137,20 +139,20 @@ test('the first displayed best distance is bolded, including ties', () => {
   assert.equal(displayDistPacko(5023), null)
 })
 
-test('Author 2026-12-31 copies the Packo author only when Packo is bold', () => {
+test('Author 2026-12-31 follows the bold distance', () => {
   const n3427 = rows.find((r) => r.n === 3427)
   const n140 = rows.find((r) => r.n === 140)
   const n218 = rows.find((r) => r.n === 218)
   assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n3427)), 0)
   assert.equal(displayAuthor20261231(n3427, references), 'Eckard Specht')
   assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n140)), 1)
-  assert.equal(displayAuthor20261231(n140, references), 'NA')
+  assert.equal(displayAuthor20261231(n140, references), 'Karl Desfontaines')
   assert.equal(firstBestDistanceIndex(displayedDistanceTriple(n218)), 2)
-  assert.equal(displayAuthor20261231(n218, references), 'NA')
+  assert.equal(displayAuthor20261231(n218, references), 'Karl Desfontaines')
   const text = tableToText(rows, references)
   assert.match(text.split('\n')[0], /Author\/ref Packo\s+Author 2026-12-31\s+reference/)
   assert.match(text.split('\n').find((line) => line.trim().startsWith('3427 ')), /Eckard Specht\s+Eckard Specht\s+\[31\]/)
-  assert.match(text.split('\n').find((line) => line.trim().startsWith('140 ')), /\sNA\s+\[21\]/)
+  assert.match(text.split('\n').find((line) => line.trim().startsWith('140 ')), /Karl Desfontaines\s+\[21\]/)
 })
 
 test('snapshot distances truncate toward zero and leave unmatched N empty', () => {

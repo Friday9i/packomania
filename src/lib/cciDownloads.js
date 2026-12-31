@@ -68,11 +68,13 @@ export function displayedDistanceTriple(row) {
   ]
 }
 
-// The 15-Dec and 31-Dec results have no stored author. Copy the Packo author
-// only when dist-Packo-261130 is the bold cell.
+// Packo bold copies the Packo author. A bold dist-best cell is credited to
+// Karl Desfontaines. Rows with no bold distance stay NA.
 export function displayAuthor20261231(row, references = []) {
-  if (firstBestDistanceIndex(displayedDistanceTriple(row)) !== 0) return 'NA'
-  return authorParts(row, references).label || 'NA'
+  const best = firstBestDistanceIndex(displayedDistanceTriple(row))
+  if (best === 0) return authorParts(row, references).label || 'NA'
+  if (best === 1 || best === 2) return 'Karl Desfontaines'
+  return 'NA'
 }
 
 function displayMetric(row, key) {
