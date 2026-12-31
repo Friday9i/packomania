@@ -80,6 +80,19 @@ export default function CciPage() {
     }
   }, [highlightN, filtered])
 
+  useEffect(() => {
+    const wrap = tableWrapRef.current
+    if (!wrap) return undefined
+    const onWheel = (event) => {
+      event.preventDefault()
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? wrap.clientHeight : 1
+      wrap.scrollTop += event.deltaY * unit
+      wrap.scrollLeft += event.deltaX * unit
+    }
+    wrap.addEventListener('wheel', onWheel, { passive: false })
+    return () => wrap.removeEventListener('wheel', onWheel)
+  }, [cci])
+
   function goToN(n) {
     const visible = filtered.some((r) => r.n === n)
     if (!visible) {

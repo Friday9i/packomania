@@ -7,13 +7,8 @@ export default function AuthorCell({ authors, reference, refIds = [], references
 
   return (
     <span className="author-cell" title={ref?.text || label || cite || ''}>
-      {ref?.image ? (
-        <img className="author-cell__img" src={ref.image} alt={label || cite || ''} />
-      ) : (
-        <span className="author-cell__name">{label || '—'}</span>
-      )}
-      {ref?.image && label ? <span className="sr-only">{label}</span> : null}
-      {cite ? <span className="author-cell__cite">{cite}</span> : null}
+      <span className="author-cell__name">{label || '—'}</span>
+      {cite ? <>{' '}<span className="author-cell__cite">{cite}</span></> : null}
     </span>
   )
 }
